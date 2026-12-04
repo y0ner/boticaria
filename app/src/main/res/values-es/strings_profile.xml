@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_section_info">Información del perfil</string>
+    <string name="profile_name_hint">Nombre completo</string>
+    <string name="profile_phone_hint">Teléfono</string>
+    <string name="profile_address_hint">Dirección de envío</string>
+    <string name="profile_save_changes">Guardar cambios</string>
+    <string name="profile_saving">Guardando…</string>
+    <string name="profile_saved">Cambios guardados</string>
+    <string name="profile_theme">Tema</string>
+    <string name="profile_theme_dialog_title">Elige el tema</string>
+    <string name="profile_theme_system">Automático</string>
+    <string name="profile_theme_light">Claro</string>
+    <string name="profile_theme_dark">Oscuro</string>
+    <string name="profile_about">Acerca de Boticaria</string>
+    <string name="profile_about_version">v%1$s</string>
+    <string name="profile_about_message">Boticaria es una app de demostración de una droguería a domicilio. Los pedidos no se envían a ninguna droguería real y el estado avanza solo con el tiempo. Tus datos se guardan únicamente en este celular.\n\nCódigo abierto con licencia MIT.</string>
+    <string name="profile_view_code">Ver el código</string>
+    <string name="profile_close">Cerrar</string>
+    <string name="profile_open_link_error">No hay una aplicación disponible para abrir el enlace.</string>
+    <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_logout_confirm_title">¿Cerrar sesión?</string>
+    <string name="profile_logout_confirm_message">Tendrás que iniciar sesión de nuevo para continuar y se vaciará tu carrito actual.</string>
+    <string name="profile_cancel">Cancelar</string>
+</resources>
