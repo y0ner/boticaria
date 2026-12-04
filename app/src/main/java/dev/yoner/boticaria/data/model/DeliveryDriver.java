@@ -1,58 +1,110 @@
 package dev.yoner.boticaria.data.model;
 
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "delivery_drivers")
+/** Domiciliario ficticio disponible para asignar a pedidos locales. */
+@Entity(tableName = "drivers")
 public class DeliveryDriver {
-    @PrimaryKey(autoGenerate = true)
-    private int id;
+    public static final String VEHICLE_MOTORCYCLE = "motorcycle";
+    public static final String VEHICLE_BICYCLE = "bicycle";
+
+    @PrimaryKey
+    private long id;
     private String name;
     private String phone;
-    private float rating;
-    private String status;
-    private String imageUrl;
-    private int age;
-    private String vehiclePlate;
-    private String vehicleType;
+    private double rating;
+    private String vehicle;
+    private String plate;
+    private String avatarName;
+    private boolean available;
 
-    public DeliveryDriver(String name, String phone, float rating, String status, String imageUrl, int age, String vehiclePlate, String vehicleType) {
+    public DeliveryDriver() {
+    }
+
+    @Ignore
+    public DeliveryDriver(
+            long id,
+            String name,
+            String phone,
+            double rating,
+            String vehicle,
+            String plate,
+            String avatarName,
+            boolean available
+    ) {
+        this.id = id;
         this.name = name;
         this.phone = phone;
         this.rating = rating;
-        this.status = status;
-        this.imageUrl = imageUrl;
-        this.age = age;
-        this.vehiclePlate = vehiclePlate;
-        this.vehicleType = vehicleType;
+        this.vehicle = vehicle;
+        this.plate = plate;
+        this.avatarName = avatarName;
+        this.available = available;
     }
 
-    // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
+    public String getName() {
+        return name;
+    }
 
-    public float getRating() { return rating; }
-    public void setRating(float rating) { this.rating = rating; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getPhone() {
+        return phone;
+    }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
+    public double getRating() {
+        return rating;
+    }
 
-    public String getVehiclePlate() { return vehiclePlate; }
-    public void setVehiclePlate(String vehiclePlate) { this.vehiclePlate = vehiclePlate; }
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
 
-    public String getVehicleType() { return vehicleType; }
-    public void setVehicleType(String vehicleType) { this.vehicleType = vehicleType; }
+    public String getVehicle() {
+        return vehicle;
+    }
+
+    public void setVehicle(String vehicle) {
+        this.vehicle = vehicle;
+    }
+
+    public String getPlate() {
+        return plate;
+    }
+
+    public void setPlate(String plate) {
+        this.plate = plate;
+    }
+
+    public String getAvatarName() {
+        return avatarName;
+    }
+
+    public void setAvatarName(String avatarName) {
+        this.avatarName = avatarName;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
 }
-
