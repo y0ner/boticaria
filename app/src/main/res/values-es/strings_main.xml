@@ -8,6 +8,7 @@
 
     <plurals name="cart_badge_description">
         <item quantity="one">%1$d producto en tu carrito</item>
+        <item quantity="many">%1$d productos en tu carrito</item>
         <item quantity="other">%1$d productos en tu carrito</item>
     </plurals>
 </resources>

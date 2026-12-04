@@ -17,6 +17,8 @@
 
     <!-- Tarjeta de producto y acciones -->
     <string name="catalog_badge_rx_short">Rx</string>
+    <string name="catalog_product_card_cd">%1$s, %2$s, %3$s</string>
+    <string name="catalog_product_card_rx_cd">%1$s, %2$s, %3$s, %4$s</string>
     <string name="catalog_add_to_cart_default">Add to cart</string>
     <string name="catalog_add_to_cart_cd">Add %1$s to cart</string>
     <string name="catalog_added_to_cart">%1$s added to cart</string>

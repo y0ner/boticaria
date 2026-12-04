@@ -17,6 +17,8 @@
 
     <!-- Tarjeta de producto y acciones -->
     <string name="catalog_badge_rx_short">Fórmula</string>
+    <string name="catalog_product_card_cd">%1$s, %2$s, %3$s</string>
+    <string name="catalog_product_card_rx_cd">%1$s, %2$s, %3$s, %4$s</string>
     <string name="catalog_add_to_cart_default">Agregar al carrito</string>
     <string name="catalog_add_to_cart_cd">Agregar %1$s al carrito</string>
     <string name="catalog_added_to_cart">%1$s agregado al carrito</string>
@@ -42,6 +44,7 @@
 
     <plurals name="detail_added_to_cart">
         <item quantity="one">%1$d unidad de %2$s agregada al carrito</item>
+        <item quantity="many">%1$d unidades de %2$s agregadas al carrito</item>
         <item quantity="other">%1$d unidades de %2$s agregadas al carrito</item>
     </plurals>
 </resources>
