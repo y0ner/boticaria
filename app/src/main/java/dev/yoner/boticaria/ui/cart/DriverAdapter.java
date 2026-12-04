@@ -1,41 +1,87 @@
 package dev.yoner.boticaria.ui.cart;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.os.ConfigurationCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.DeliveryDriver;
 import dev.yoner.boticaria.databinding.ItemDriverBinding;
+import dev.yoner.boticaria.ui.common.Images;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
-public class DriverAdapter extends RecyclerView.Adapter<DriverAdapter.ViewHolder> {
+/** Adaptador horizontal de domiciliarios disponibles con tarjeta seleccionable. */
+public class DriverAdapter extends ListAdapter<DriverAdapter.DriverOption, DriverAdapter.ViewHolder> {
 
-    private List<DeliveryDriver> drivers = new ArrayList<>();
-    private DeliveryDriver selectedDriver = null;
-    private final OnDriverClickListener listener;
-
+    /** Oyente de selección de domiciliario. */
     public interface OnDriverClickListener {
         void onDriverClick(DeliveryDriver driver);
     }
 
-    public DriverAdapter(OnDriverClickListener listener) {
+    /** Elemento inmutable para comparar estado de selección y datos del domiciliario. */
+    public static final class DriverOption {
+        final DeliveryDriver driver;
+        final boolean selected;
+
+        DriverOption(@NonNull DeliveryDriver driver, boolean selected) {
+            this.driver = driver;
+            this.selected = selected;
+        }
+    }
+
+    private static final DiffUtil.ItemCallback<DriverOption> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<DriverOption>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull DriverOption oldItem, @NonNull DriverOption newItem) {
+                    return oldItem.driver.getId() == newItem.driver.getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull DriverOption oldItem, @NonNull DriverOption newItem) {
+                    DeliveryDriver a = oldItem.driver;
+                    DeliveryDriver b = newItem.driver;
+                    return oldItem.selected == newItem.selected
+                            && Double.compare(a.getRating(), b.getRating()) == 0
+                            && a.isAvailable() == b.isAvailable()
+                            && Objects.equals(a.getName(), b.getName())
+                            && Objects.equals(a.getVehicle(), b.getVehicle())
+                            && Objects.equals(a.getAvatarName(), b.getAvatarName());
+                }
+            };
+
+    private final OnDriverClickListener listener;
+
+    public DriverAdapter(@NonNull OnDriverClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
     }
 
-    public void setDrivers(List<DeliveryDriver> drivers) {
-        this.drivers = drivers;
-        notifyDataSetChanged();
-    }
-
-    public void setSelectedDriver(DeliveryDriver selectedDriver) {
-        this.selectedDriver = selectedDriver;
-        notifyDataSetChanged();
+    /** Publica la lista de domiciliarios junto con el domiciliario actualmente elegido. */
+    public void submitDrivers(@Nullable List<DeliveryDriver> drivers, @Nullable DeliveryDriver selected) {
+        if (drivers == null || drivers.isEmpty()) {
+            submitList(Collections.emptyList());
+            return;
+        }
+        long selectedId = selected != null ? selected.getId() : -1L;
+        List<DriverOption> options = new ArrayList<>(drivers.size());
+        for (DeliveryDriver driver : drivers) {
+            if (driver != null) {
+                options.add(new DriverOption(driver, driver.getId() == selectedId));
+            }
+        }
+        submitList(Collections.unmodifiableList(options));
     }
 
     @NonNull
@@ -48,60 +94,56 @@ public class DriverAdapter extends RecyclerView.Adapter<DriverAdapter.ViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        DeliveryDriver driver = drivers.get(position);
-        boolean isSelected = selectedDriver != null && selectedDriver.getId() == driver.getId();
-        holder.bind(driver, isSelected, listener);
+        holder.bind(getItem(position));
     }
 
-    @Override
-    public int getItemCount() {
-        return drivers.size();
-    }
-
-    public static class ViewHolder extends RecyclerView.ViewHolder {
+    /** Vista de una tarjeta de domiciliario. */
+    public final class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemDriverBinding binding;
 
-        public ViewHolder(ItemDriverBinding binding) {
+        ViewHolder(@NonNull ItemDriverBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
-        }
 
-        public void bind(DeliveryDriver driver, boolean isSelected, OnDriverClickListener listener) {
-            binding.txtDriverName.setText(driver.getName());
-            binding.txtDriverRating.setText(String.format(java.util.Locale.getDefault(), "%.1f", driver.getRating()));
-            binding.txtDriverStatus.setText(driver.isAvailable() ? "Disponible" : "No disponible");
-
-            // Asignar avatar dinámico
-            android.content.Context context = binding.getRoot().getContext();
-            binding.imgDriverAvatar.setImageResource(getDriverDrawable(context, driver.getAvatarName()));
-
-            // Resaltado visual si está seleccionado
-            if (isSelected) {
-                // Amarillo suave de la marca
-                binding.driverCard.setCardBackgroundColor(Color.parseColor("#FFF59D"));
-                binding.driverCard.setStrokeColor(Color.parseColor("#E51A24")); // contorno rojo
-                binding.driverCard.setStrokeWidth(4);
-            } else {
-                binding.driverCard.setCardBackgroundColor(Color.parseColor("#FFFFFF"));
-                binding.driverCard.setStrokeColor(Color.parseColor("#E0E0E0"));
-                binding.driverCard.setStrokeWidth(2);
-            }
-
-            // Click para elegir repartidor
-            itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onDriverClick(driver);
+            binding.driverCard.setOnClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) {
+                    listener.onDriverClick(getItem(pos).driver);
                 }
             });
         }
 
-        private int getDriverDrawable(android.content.Context context, String imageName) {
-            if (imageName == null) return R.drawable.ic_driver;
-            int resId = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
-            if (resId != 0) {
-                return resId;
+        void bind(@NonNull DriverOption option) {
+            DeliveryDriver driver = option.driver;
+            Context context = binding.getRoot().getContext();
+
+            int avatarRes = Images.drawableId(context, driver.getAvatarName());
+            binding.imgDriverAvatar.setImageResource(avatarRes != 0 ? avatarRes : R.drawable.ic_driver);
+
+            binding.txtDriverName.setText(driver.getName());
+
+            Locale locale = ConfigurationCompat.getLocales(context.getResources().getConfiguration()).get(0);
+            if (locale == null) {
+                locale = Locale.getDefault();
             }
-            return R.drawable.ic_driver;
+            String ratingText = String.format(locale, "%.1f", driver.getRating());
+            binding.txtDriverRating.setText(ratingText);
+
+            String vehicleText = context.getString(
+                    DeliveryDriver.VEHICLE_BICYCLE.equals(driver.getVehicle())
+                            ? R.string.cart_vehicle_bicycle
+                            : R.string.cart_vehicle_motorcycle);
+            binding.txtDriverVehicle.setText(vehicleText);
+
+            binding.driverCard.setChecked(option.selected);
+            binding.driverCard.setContentDescription(context.getString(
+                    option.selected
+                            ? R.string.cart_driver_card_selected_cd
+                            : R.string.cart_driver_card_cd,
+                    driver.getName(),
+                    ratingText,
+                    vehicleText
+            ));
         }
     }
 }
