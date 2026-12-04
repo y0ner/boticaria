@@ -28,7 +28,8 @@
     <color name="bt_error">#B3261E</color>
     <color name="bt_on_error">#FFFFFF</color>
 
-    <!-- Alias heredados aún usados por ic_driver e ic_medicine -->
-    <color name="red_primary">@color/bt_primary</color>
-    <color name="yellow_secondary">@color/bt_secondary_container</color>
+    <!-- Superficie inversa (Snackbar y componentes inversos) -->
+    <color name="bt_primary_inverse">#FF6B70</color>
+    <color name="bt_surface_inverse">#2B2F36</color>
+    <color name="bt_on_surface_inverse">#ECEEF2</color>
 </resources>

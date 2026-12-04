@@ -1,15 +1,23 @@
 package dev.yoner.boticaria.ui.cart;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.os.ConfigurationCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.color.MaterialColors;
 
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.DeliveryDriver;
@@ -129,11 +137,16 @@ public class DriverAdapter extends ListAdapter<DriverAdapter.DriverOption, Drive
             String ratingText = String.format(locale, "%.1f", driver.getRating());
             binding.txtDriverRating.setText(ratingText);
 
+            boolean isBicycle = DeliveryDriver.VEHICLE_BICYCLE.equals(driver.getVehicle());
             String vehicleText = context.getString(
-                    DeliveryDriver.VEHICLE_BICYCLE.equals(driver.getVehicle())
+                    isBicycle
                             ? R.string.cart_vehicle_bicycle
                             : R.string.cart_vehicle_motorcycle);
             binding.txtDriverVehicle.setText(vehicleText);
+            int vehicleIconRes = isBicycle
+                    ? R.drawable.ic_bicycle
+                    : R.drawable.ic_motorcycle;
+            bindVehicleIcon(binding.txtDriverVehicle, vehicleIconRes);
 
             binding.driverCard.setChecked(option.selected);
             binding.driverCard.setContentDescription(context.getString(
@@ -144,6 +157,27 @@ public class DriverAdapter extends ListAdapter<DriverAdapter.DriverOption, Drive
                     ratingText,
                     vehicleText
             ));
+        }
+
+        private void bindVehicleIcon(@NonNull TextView vehicleView, @DrawableRes int iconRes) {
+            Context context = vehicleView.getContext();
+            Drawable icon = AppCompatResources.getDrawable(context, iconRes);
+            if (icon == null) {
+                vehicleView.setCompoundDrawablesRelative(null, null, null, null);
+                return;
+            }
+            Drawable mutated = icon.mutate();
+            int size = context.getResources().getDimensionPixelSize(R.dimen.icon_sm);
+            mutated.setBounds(0, 0, size, size);
+            vehicleView.setCompoundDrawablesRelative(mutated, null, null, null);
+            int tintColor = MaterialColors.getColor(
+                    vehicleView,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant
+            );
+            TextViewCompat.setCompoundDrawableTintList(
+                    vehicleView,
+                    ColorStateList.valueOf(tintColor)
+            );
         }
     }
 }

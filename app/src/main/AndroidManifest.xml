@@ -8,6 +8,7 @@
         </intent>
     </queries>
 
+    <!-- Con allowBackup="false", Android 7–11 no hace copias, y data_extraction_rules.xml cubre Android 12+. -->
     <application
         android:name=".BoticariaApp"
         android:allowBackup="false"
@@ -16,7 +17,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Boticaria">
+        android:theme="@style/Theme.Boticaria"
+        tools:ignore="DataExtractionRules">
         <activity
             android:name=".MainActivity"
             android:exported="true">

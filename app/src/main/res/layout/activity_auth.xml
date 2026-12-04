@@ -161,7 +161,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_lg"
                     android:hint="@string/auth_hint_password"
-                    app:endIconMode="password_toggle">
+                    app:endIconMode="password_toggle"
+                    app:errorIconDrawable="@null">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/passwordInput"

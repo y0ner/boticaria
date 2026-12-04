@@ -32,6 +32,12 @@
         <item name="colorSurfaceContainerHigh">@color/bt_surface_variant</item>
         <item name="colorSurfaceContainerHighest">@color/bt_surface_variant</item>
 
+        <item name="colorSurfaceInverse">@color/bt_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/bt_on_surface_inverse</item>
+        <item name="colorPrimaryInverse">@color/bt_primary_inverse</item>
+        <!-- Las superficies usan los colores del diseño, no el tinte del primario. -->
+        <item name="elevationOverlayEnabled">false</item>
+
         <item name="android:textColorPrimary">@color/bt_on_surface</item>
         <item name="android:textColorSecondary">@color/bt_on_surface_variant</item>
 
