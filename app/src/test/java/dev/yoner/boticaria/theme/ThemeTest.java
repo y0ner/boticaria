@@ -41,7 +41,7 @@ public class ThemeTest {
     @Config(qualifiers = "notnight")
     public void temaClaroResuelveColoresDeMarcaYPropios() {
         Context themed = themedContext();
-        assertEquals(0xFFD32F3A, resolveThemeColor(themed, R.attr.colorPrimary));
+        assertEquals(0xFFD32F3A, resolveThemeColor(themed, androidx.appcompat.R.attr.colorPrimary));
         assertEquals(0xFF166B42, resolveThemeColor(themed, R.attr.colorSuccess));
         assertEquals(0xFFD32F3A, resolveThemeColor(themed, R.attr.colorCatalogHeader));
         assertEquals(0xFFE3F4EA, resolveThemeColor(themed, R.attr.colorSuccessContainer));
@@ -55,7 +55,7 @@ public class ThemeTest {
     @Config(qualifiers = "night")
     public void temaOscuroResuelveColoresDeMarcaYPropios() {
         Context themed = themedContext();
-        assertEquals(0xFFFF6B70, resolveThemeColor(themed, R.attr.colorPrimary));
+        assertEquals(0xFFFF6B70, resolveThemeColor(themed, androidx.appcompat.R.attr.colorPrimary));
         assertEquals(0xFF6FD39C, resolveThemeColor(themed, R.attr.colorSuccess));
         assertEquals(0xFF3A1A1D, resolveThemeColor(themed, R.attr.colorCatalogHeader));
         assertEquals(0xFF16302A, resolveThemeColor(themed, R.attr.colorSuccessContainer));
