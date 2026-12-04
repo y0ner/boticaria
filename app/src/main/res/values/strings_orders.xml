@@ -24,6 +24,7 @@
     <string name="order_driver_info_format">%1$s · %2$s</string>
     <string name="order_vehicle_motorcycle">Motorcycle</string>
     <string name="order_vehicle_bicycle">Bicycle</string>
+    <string name="order_call_driver_default">Call delivery driver</string>
     <string name="order_call_driver_cd">Call %1$s</string>
     <string name="order_no_dialer">No phone app is available on this device.</string>
 

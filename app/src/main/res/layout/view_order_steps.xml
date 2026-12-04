@@ -7,7 +7,9 @@
     android:layout_height="wrap_content"
     android:focusable="true"
     android:importantForAccessibility="yes"
-    tools:contentDescription="Paso 3 de 4: En camino">
+    android:screenReaderFocusable="true"
+    tools:contentDescription="Paso 3 de 4: En camino"
+    tools:targetApi="p">
 
     <!-- Líneas de conexión detrás de los círculos -->
     <View

@@ -112,10 +112,12 @@ public final class ProductAdapter extends ListAdapter<Product, ProductAdapter.Vi
         void bind(@NonNull Product product, @NonNull Listener listener) {
             Context context = binding.getRoot().getContext();
             String name = product.getName() == null ? "" : product.getName();
+            String categoryLabel = context.getString(CategoryLabels.labelRes(product.getCategory()));
+            String formattedPrice = Money.format(product.getPrice());
 
-            binding.txtCategory.setText(CategoryLabels.labelRes(product.getCategory()));
+            binding.txtCategory.setText(categoryLabel);
             binding.txtProductName.setText(name);
-            binding.txtProductPrice.setText(Money.format(product.getPrice()));
+            binding.txtProductPrice.setText(formattedPrice);
 
             int imageRes = Images.drawableId(context, product.getImageName());
             binding.imgProduct.setImageResource(imageRes != 0 ? imageRes : R.drawable.ic_medicine);
@@ -124,6 +126,22 @@ public final class ProductAdapter extends ListAdapter<Product, ProductAdapter.Vi
                     product.isRequiresPrescription() ? View.VISIBLE : View.GONE
             );
 
+            if (product.isRequiresPrescription()) {
+                binding.cardProduct.setContentDescription(context.getString(
+                        R.string.catalog_product_card_rx_cd,
+                        name,
+                        categoryLabel,
+                        formattedPrice,
+                        context.getString(R.string.detail_badge_rx)
+                ));
+            } else {
+                binding.cardProduct.setContentDescription(context.getString(
+                        R.string.catalog_product_card_cd,
+                        name,
+                        categoryLabel,
+                        formattedPrice
+                ));
+            }
             binding.btnAddToCart.setContentDescription(
                     context.getString(R.string.catalog_add_to_cart_cd, name)
             );

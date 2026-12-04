@@ -42,12 +42,14 @@
             android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
             tools:text="Andrés P." />
 
+        <!-- El ícono de estrella mide 16 dp (@dimen/icon_sm), menor que los 24 dp intrínsecos del vector; usar drawableStart cambiaría su tamaño visual. -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            tools:ignore="UseCompoundDrawables">
 
             <ImageView
                 android:layout_width="@dimen/icon_sm"

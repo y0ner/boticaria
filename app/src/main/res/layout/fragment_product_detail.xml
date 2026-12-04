@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:layout_height="match_parent">
 
     <ScrollView
         android:id="@+id/scrollDetail"
@@ -90,7 +89,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
+                android:accessibilityHeading="true"
                 android:textAppearance="@style/TextAppearance.Boticaria.Title"
+                tools:targetApi="p"
                 tools:text="Amoxicilina 500 mg" />
 
             <TextView
@@ -140,10 +141,13 @@
                         android:id="@+id/rowActiveIngredient"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingTop="@dimen/space_md"
-                        android:paddingBottom="@dimen/space_md">
+                        android:paddingBottom="@dimen/space_md"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -172,10 +176,13 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingTop="@dimen/space_md"
-                        android:paddingBottom="@dimen/space_md">
+                        android:paddingBottom="@dimen/space_md"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -203,10 +210,13 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingTop="@dimen/space_md"
-                        android:paddingBottom="@dimen/space_md">
+                        android:paddingBottom="@dimen/space_md"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
 
                         <TextView
                             android:layout_width="wrap_content"

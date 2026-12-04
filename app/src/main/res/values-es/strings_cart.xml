@@ -3,11 +3,14 @@
     <string name="cart_title">Mi carrito</string>
     <plurals name="cart_product_count">
         <item quantity="one">%1$d producto</item>
+        <item quantity="many">%1$d productos</item>
         <item quantity="other">%1$d productos</item>
     </plurals>
 
     <string name="cart_unit_price">%1$s c/u</string>
     <string name="cart_rx_badge">Fórmula</string>
+    <string name="cart_decrease_quantity_default">Disminuir cantidad</string>
+    <string name="cart_increase_quantity_default">Aumentar cantidad</string>
     <string name="cart_decrease_quantity">Quitar uno de %1$s</string>
     <string name="cart_increase_quantity">Agregar uno de %1$s</string>
     <string name="cart_line_cd">%1$s, %2$d a %3$s, total %4$s</string>
@@ -47,7 +50,12 @@
 
     <string name="cart_total_label">Total a pagar</string>
     <string name="cart_place_order">Realizar pedido</string>
-    <string name="cart_order_placed">Pedido #%1$d recibido</string>
+    <string name="cart_placing_order">Realizando pedido…</string>
+    <plurals name="cart_order_placed">
+        <item quantity="one">Pedido #%1$d recibido</item>
+        <item quantity="many">Pedido #%1$d recibido</item>
+        <item quantity="other">Pedido #%1$d recibido</item>
+    </plurals>
 
     <string name="cart_empty_title">Tu carrito está vacío</string>
     <string name="cart_empty_subtitle">Agrega productos desde el catálogo</string>

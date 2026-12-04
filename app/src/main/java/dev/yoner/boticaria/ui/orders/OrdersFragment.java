@@ -281,6 +281,9 @@ public class OrdersFragment extends Fragment {
         DialogOrderDetailBinding db = DialogOrderDetailBinding.inflate(getLayoutInflater());
         Context context = requireContext();
 
+        ViewCompat.setAccessibilityHeading(db.detailOrderNumber, true);
+        ViewCompat.setAccessibilityHeading(db.detailProductsHeading, true);
+
         db.detailOrderNumber.setText(getString(R.string.order_number_format, order.getId()));
         db.detailOrderDate.setText(Dates.shortDate(context, order.getCreatedAt()));
         OrderStage stage = OrderStatusSimulator.stageAt(order.getCreatedAt(), viewModel.currentNow());
@@ -393,6 +396,8 @@ public class OrdersFragment extends Fragment {
                 rowLp.topMargin = spaceXs;
             }
             row.setLayoutParams(rowLp);
+            row.setFocusable(true);
+            ViewCompat.setScreenReaderFocusable(row, true);
             row.setContentDescription(getString(
                     R.string.order_detail_item_content_description,
                     item.getQuantity(),

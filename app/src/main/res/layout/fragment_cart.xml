@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/emptyStateContainer"
@@ -86,8 +85,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:accessibilityHeading="true"
                     android:text="@string/cart_title"
-                    android:textAppearance="@style/TextAppearance.Boticaria.Title" />
+                    android:textAppearance="@style/TextAppearance.Boticaria.Title"
+                    tools:targetApi="p" />
 
                 <TextView
                     android:id="@+id/txtProductCount"
@@ -127,28 +128,16 @@
                 android:visibility="gone"
                 tools:visibility="visible">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/space_md"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="@dimen/icon_lg"
-                        android:layout_height="@dimen/icon_lg"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_file"
-                        app:tint="?attr/colorOnPrimaryContainer" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:layout_weight="1"
-                        android:text="@string/cart_rx_required_title"
-                        android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
-                </LinearLayout>
+                    android:text="@string/cart_rx_required_title"
+                    android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    app:drawableStartCompat="@drawable/ic_file"
+                    app:drawableTint="?attr/colorOnPrimaryContainer" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/rxDropdownLayout"
@@ -204,8 +193,10 @@
                 android:layout_marginStart="@dimen/screen_margin"
                 android:layout_marginTop="@dimen/space_lg"
                 android:layout_marginEnd="@dimen/screen_margin"
+                android:accessibilityHeading="true"
                 android:text="@string/cart_drivers_title"
-                android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+                android:textAppearance="@style/TextAppearance.Boticaria.Headline"
+                tools:targetApi="p" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -250,8 +241,10 @@
                         android:id="@+id/txtPaymentTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
                         android:text="@string/cart_payment_title"
-                        android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+                        android:textAppearance="@style/TextAppearance.Boticaria.Headline"
+                        tools:targetApi="p" />
 
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/paymentToggleGroup"
@@ -319,8 +312,10 @@
                         android:id="@+id/txtCouponTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
                         android:text="@string/cart_coupon_title"
-                        android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+                        android:textAppearance="@style/TextAppearance.Boticaria.Headline"
+                        tools:targetApi="p" />
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -423,8 +418,11 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:focusable="true"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
 
                         <TextView
                             android:layout_width="0dp"
@@ -446,8 +444,11 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_sm"
+                        android:focusable="true"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="p">
 
                         <TextView
                             android:layout_width="0dp"
@@ -489,9 +490,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_sm"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
+                        android:screenReaderFocusable="true"
                         android:visibility="gone"
+                        tools:targetApi="p"
                         tools:visibility="visible">
 
                         <ImageView
@@ -541,8 +545,11 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
             <TextView
                 android:layout_width="0dp"
@@ -555,6 +562,7 @@
                 android:id="@+id/txtTotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
                 android:textAppearance="@style/TextAppearance.Boticaria.PriceLarge"
                 tools:text="$ 53.910" />
         </LinearLayout>
@@ -577,6 +585,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:elevation="@dimen/space_xs"
+                android:importantForAccessibility="no"
                 android:indeterminate="true"
                 android:visibility="gone"
                 app:indicatorColor="?attr/colorPrimary"
