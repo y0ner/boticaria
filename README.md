@@ -87,7 +87,7 @@ Current version: **1.0.0** — [release notes](CHANGELOG.md)
 | **Prescriptions** | Capture photos with the camera (`TakePicture` + private `FileProvider`) or pick via the Android Photo Picker without dangerous permissions; downscaled to 1600 px max side (JPEG 85), auto-oriented by EXIF, and stored solely in app-private storage; explicit consent dialog (Law 1581 of 2012); states: Available, Attached to order #N, and Used. |
 | **Orders** | Active order advances automatically over time: Received (0–2 min) → Prepared (2–5 min) → On the way (5–15 min) → Delivered (15+ min), with estimated minutes remaining, driver info, and a dial button (`ACTION_DIAL`, no call permission); full order history with itemized breakdown, payment, address, driver, and prescription. |
 | **Profile & theme** | Edit full name, phone, and delivery address; switch theme between Automatic, Light, and Dark; view "About Boticaria"; sign out with confirmation (clears the current cart). |
-| **Languages & accessibility** | Automatic English and Spanish UI based on device language; minimum 48 dp touch targets, semantic accessibility headings, live regions for dynamic totals and stages, and TalkBack descriptions verified across all screens. |
+| **Languages & accessibility** | Automatic English and Spanish UI based on device language; minimum 48 dp touch targets, semantic accessibility headings, live regions for dynamic totals and stages, and TalkBack descriptions. |
 
 ## Download & installation
 
@@ -133,11 +133,12 @@ There is no backend server to deploy or maintain. If you want to customize and d
    ```
 3. **Configure `key.properties`** at the repository root (already git-ignored):
    ```properties
-   storeFile=release.jks
+   storeFile=/home/you/keys/release.jks
    storePassword=your-store-password
    keyAlias=boticaria
    keyPassword=your-key-password
    ```
+   Use an absolute path to the keystore and keep it out of the repository.
 4. **Build the signed release APK**:
    ```bash
    ./gradlew assembleRelease
@@ -214,7 +215,7 @@ Boticaria was developed using a chief-and-worker multi-agent workflow:
 
 - A chief agent (Claude Code) authored the visual design specification ([`docs/diseno.md`](docs/diseno.md)), architectural contracts ([`docs/arquitectura.md`](docs/arquitectura.md)), and task briefs ([`docs/agentes/briefs/`](docs/agentes/briefs/)).
 - Gemini worker agents implemented each task on an isolated git branch and worktree across waves (persistence & domain → UI screens → release optimization, accessibility, and theme polish).
-- Every task was reviewed, compiled, tested, merged via pull request into `dev`, and verified on a physical Xiaomi device running Android 16 before cutting `release/v1.0.0`.
+- The chief agent reviewed, compiled and tested every task and merged each one through its own pull request into `dev`; the integrated app and the signed release APK were tested on a physical Xiaomi phone (Android 16) before publishing.
 
 ## Contributing
 

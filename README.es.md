@@ -87,7 +87,7 @@ Versión actual: **1.0.0** — [notas de la versión](CHANGELOG.md)
 | **Recetas** | Foto con la cámara (`TakePicture` + `FileProvider`) o selector de fotos de Android **sin pedir permisos peligrosos**; copia reducida (lado mayor de 1600 px, JPEG 85), orientada según EXIF y guardada solo en almacenamiento privado; consentimiento explícito (Ley 1581 de 2012); estados Disponible, Adjunta al pedido #N y Usada. |
 | **Pedidos** | El pedido activo avanza solo con el tiempo: Recibido (0–2 min) → Preparado (2–5 min) → En camino (5–15 min) → Entregado (15+ min), con minutos estimados, tarjeta del domiciliario y botón de llamada (`ACTION_DIAL`, sin permiso de llamadas); historial completo con líneas, subtotal, descuento, domicilio, total, pago, dirección, domiciliario y fórmula adjunta. |
 | **Perfil y tema** | Editar nombre, teléfono y dirección de entrega; cambiar el tema entre Automático, Claro u Oscuro; diálogo «Acerca de Boticaria»; cerrar sesión con confirmación (vacía el carrito actual). |
-| **Idiomas y accesibilidad** | Español e inglés según el idioma del celular; áreas táctiles de al menos 48 dp, encabezados semánticos, regiones en vivo y descripciones completas para TalkBack en todas las pantallas. |
+| **Idiomas y accesibilidad** | Español e inglés según el idioma del celular; áreas táctiles de al menos 48 dp, encabezados semánticos, regiones en vivo y descripciones para TalkBack. |
 
 ## Descarga e instalación
 
@@ -133,11 +133,12 @@ No hay ningún servidor que montar ni mantener. Para tener tu propia versión pe
    ```
 3. **Crea el archivo `key.properties`** en la raíz del repositorio (ignorado por git):
    ```properties
-   storeFile=release.jks
+   storeFile=/home/tu-usuario/claves/release.jks
    storePassword=tu-contraseña-almacen
    keyAlias=boticaria
    keyPassword=tu-contraseña-clave
    ```
+   Usa la ruta absoluta del keystore y guárdalo fuera del repositorio.
 4. **Compila la APK de release firmada**:
    ```bash
    ./gradlew assembleRelease
@@ -214,7 +215,7 @@ Boticaria se desarrolló siguiendo un flujo de agente jefe y trabajadores en par
 
 - Un agente jefe (Claude Code) redactó la guía visual ([`docs/diseno.md`](docs/diseno.md)), los contratos técnicos ([`docs/arquitectura.md`](docs/arquitectura.md)) y los briefs de trabajo ([`docs/agentes/briefs/`](docs/agentes/briefs/)).
 - Agentes de Gemini implementaron cada tarea de forma aislada en su propia rama y *worktree*, divididos en oleadas (persistencia y dominio → pantallas → release, accesibilidad y tema).
-- El agente jefe revisó cada cambio, compiló, ejecutó las pruebas, abrió un PR por tarea y probó cada versión en un celular real (Xiaomi con Android 16) antes de integrar a `release/v1.0.0`.
+- El agente jefe revisó, compiló y probó cada tarea y la fusionó en `dev` con su propio Pull Request; la app integrada y la APK release firmada se probaron en un celular Xiaomi real (Android 16) antes de publicar.
 
 ## Cómo contribuir
 
