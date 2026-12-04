@@ -1,49 +1,66 @@
 package dev.yoner.boticaria.ui.cart;
 
-import android.graphics.Color;
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.snackbar.Snackbar;
 
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.DeliveryDriver;
 import dev.yoner.boticaria.data.model.Order;
-import dev.yoner.boticaria.data.model.User;
-import dev.yoner.boticaria.data.repository.Callback;
-import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
+import dev.yoner.boticaria.data.model.Prescription;
 import dev.yoner.boticaria.databinding.FragmentCartBinding;
 import dev.yoner.boticaria.domain.CartLine;
 import dev.yoner.boticaria.domain.CartSummary;
-import dev.yoner.boticaria.domain.Coupons;
 import dev.yoner.boticaria.domain.Money;
+import dev.yoner.boticaria.ui.MainNavigator;
+import dev.yoner.boticaria.ui.common.Dates;
 
+import java.util.Collections;
+import java.util.List;
+
+/** Pantalla de carrito y confirmación de pedido local con pago al recibir. */
 public class CartFragment extends Fragment {
 
     private FragmentCartBinding binding;
-    private BoticariaViewModel viewModel;
-    private CartItemAdapter cartAdapter;
+    private CartViewModel viewModel;
+    private CartLineAdapter cartLineAdapter;
     private DriverAdapter driverAdapter;
-    private User cachedUser = null;
 
-    // Método de pago seleccionado: Order.PAYMENT_CARD_TERMINAL o Order.PAYMENT_CASH
-    private String selectedPaymentMethod = Order.PAYMENT_CARD_TERMINAL;
+    private List<DeliveryDriver> cachedDrivers = Collections.emptyList();
+    private DeliveryDriver cachedSelectedDriver;
+    private List<Prescription> cachedAvailablePrescriptions = Collections.emptyList();
+    private Prescription cachedSelectedPrescription;
 
-    // Cupón aplicado (normalizado)
-    private String appliedCouponCode = null;
+    private boolean couponApplied = false;
+    private boolean updatingCouponText = false;
+    private boolean updatingPaymentToggle = false;
+    private boolean updatingAddressText = false;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
         binding = FragmentCartBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -52,273 +69,355 @@ public class CartFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        viewModel = new ViewModelProvider(requireActivity()).get(BoticariaViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(CartViewModel.class);
 
-        setupRecyclerViews();
-        setupPaymentMethodSelector();
-        setupCouponSection();
-        setupCheckoutButton();
-        setupQuickPrescriptionButtons();
+        setupAccessibilityHeadings();
+        setupLists();
+        setupPrescriptionSelector();
+        setupPaymentToggle();
+        setupCouponInput();
+        setupAddressInput();
+        setupActions();
         observeViewModel();
     }
 
-    private void setupRecyclerViews() {
-        cartAdapter = new CartItemAdapter(new CartItemAdapter.OnCartItemClickListener() {
+    private void setupAccessibilityHeadings() {
+        ViewCompat.setAccessibilityHeading(binding.txtCartTitle, true);
+        ViewCompat.setAccessibilityHeading(binding.txtDriversTitle, true);
+        ViewCompat.setAccessibilityHeading(binding.txtPaymentTitle, true);
+        ViewCompat.setAccessibilityHeading(binding.txtCouponTitle, true);
+    }
+
+    private void setupLists() {
+        cartLineAdapter = new CartLineAdapter(new CartLineAdapter.OnCartLineActionListener() {
             @Override
             public void onIncrease(CartLine line) {
-                viewModel.incrementCartItem(line.productId());
+                viewModel.increment(line.productId());
             }
 
             @Override
             public void onDecrease(CartLine line) {
-                viewModel.decrementCartItem(line.productId());
+                viewModel.decrement(line.productId());
             }
         });
-        binding.rvCartItems.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.rvCartItems.setAdapter(cartAdapter);
+        binding.rvCartLines.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvCartLines.setAdapter(cartLineAdapter);
 
-        driverAdapter = new DriverAdapter(driver -> viewModel.selectDriver(driver));
-        binding.rvDrivers.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+        driverAdapter = new DriverAdapter(driver -> viewModel.selectDriver(driver.getId()));
+        binding.rvDrivers.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         binding.rvDrivers.setAdapter(driverAdapter);
     }
 
-    private void setupPaymentMethodSelector() {
-        binding.btnPayCard.setText("Datáfono");
-        binding.btnPayCash.setText("Efectivo");
-        setPaymentMethod(Order.PAYMENT_CARD_TERMINAL);
+    private void setupPrescriptionSelector() {
+        binding.rxDropdownInput.setOnItemClickListener((parent, v, position, id) -> {
+            if (position >= 0 && position < cachedAvailablePrescriptions.size()) {
+                viewModel.selectPrescription(cachedAvailablePrescriptions.get(position).getId());
+            }
+        });
 
-        binding.btnPayCard.setOnClickListener(v -> setPaymentMethod(Order.PAYMENT_CARD_TERMINAL));
-        binding.btnPayCash.setOnClickListener(v -> setPaymentMethod(Order.PAYMENT_CASH));
+        binding.btnUploadPrescription.setOnClickListener(
+                v -> navigateToTab(R.id.navigation_prescriptions));
     }
 
-    private void setPaymentMethod(String method) {
-        selectedPaymentMethod = method;
-        boolean isCardTerminal = Order.PAYMENT_CARD_TERMINAL.equals(method);
-
-        binding.btnPayCard.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(isCardTerminal
-                        ? Color.parseColor("#E51A24")
-                        : Color.parseColor("#F8F9FA")));
-        binding.btnPayCard.setTextColor(isCardTerminal ? Color.WHITE : Color.parseColor("#212529"));
-        binding.btnPayCard.setStrokeWidth(isCardTerminal ? 0 : 2);
-
-        binding.btnPayCash.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(!isCardTerminal
-                        ? Color.parseColor("#E51A24")
-                        : Color.parseColor("#F8F9FA")));
-        binding.btnPayCash.setTextColor(!isCardTerminal ? Color.WHITE : Color.parseColor("#212529"));
-        binding.btnPayCash.setStrokeWidth(!isCardTerminal ? 0 : 2);
-
-        // No se piden datos de tarjeta: se paga al recibir (datáfono o efectivo).
-        binding.cardFieldsContainer.setVisibility(View.GONE);
-        binding.cashInfoContainer.setVisibility(isCardTerminal ? View.GONE : View.VISIBLE);
-    }
-
-    private void setupCouponSection() {
-        binding.btnApplyCoupon.setOnClickListener(v -> {
-            String code = binding.couponCodeInput.getText() != null
-                    ? binding.couponCodeInput.getText().toString().trim()
-                    : "";
-
-            if (code.isEmpty()) {
-                binding.txtCouponStatus.setVisibility(View.VISIBLE);
-                binding.txtCouponStatus.setText("Ingresa un código de cupón.");
-                binding.txtCouponStatus.setTextColor(Color.parseColor("#C62828"));
+    private void setupPaymentToggle() {
+        binding.paymentToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked || updatingPaymentToggle) {
                 return;
             }
+            if (checkedId == R.id.btnPayCash) {
+                viewModel.selectPaymentMethod(Order.PAYMENT_CASH);
+            } else if (checkedId == R.id.btnPayTerminal) {
+                viewModel.selectPaymentMethod(Order.PAYMENT_CARD_TERMINAL);
+            }
+        });
+    }
 
-            String normalized = Coupons.normalize(code);
-            int pct = Coupons.percentFor(code);
-            if (normalized != null && pct > 0) {
-                appliedCouponCode = normalized;
-
-                binding.txtCouponStatus.setVisibility(View.VISIBLE);
-                binding.txtCouponStatus.setText("Cupón aplicado: descuento del " + pct + "%");
-                binding.txtCouponStatus.setTextColor(Color.parseColor("#2E7D32"));
-
-                binding.couponCodeInput.setEnabled(false);
-                binding.btnApplyCoupon.setEnabled(false);
-                binding.btnApplyCoupon.setText("Aplicado");
-
-                updateSummaryUI();
+    private void setupCouponInput() {
+        binding.btnCouponAction.setOnClickListener(v -> {
+            if (couponApplied) {
+                viewModel.removeCoupon();
             } else {
-                appliedCouponCode = null;
-                binding.txtCouponStatus.setVisibility(View.VISIBLE);
-                binding.txtCouponStatus.setText("Cupón inválido o vencido.");
-                binding.txtCouponStatus.setTextColor(Color.parseColor("#C62828"));
+                submitCoupon();
+            }
+        });
+
+        binding.couponCodeInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                if (!couponApplied) {
+                    submitCoupon();
+                }
+                hideKeyboard(v);
+                return true;
+            }
+            return false;
+        });
+
+        binding.couponCodeInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!updatingCouponText) {
+                    viewModel.clearCouponError();
+                }
             }
         });
     }
 
-    private void setupCheckoutButton() {
-        binding.btnCheckout.setOnClickListener(v -> {
-            if (viewModel.getCartLines().getValue() == null || viewModel.getCartLines().getValue().isEmpty()) {
-                Toast.makeText(getContext(), "Tu carrito está vacío", Toast.LENGTH_SHORT).show();
-                return;
+    private void submitCoupon() {
+        CharSequence raw = binding.couponCodeInput.getText();
+        viewModel.applyCoupon(raw != null ? raw.toString() : "");
+    }
+
+    private void setupAddressInput() {
+        binding.addressInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
 
-            if (viewModel.cartRequiresPrescription() && viewModel.getSelectedPrescription().getValue() == null) {
-                Toast.makeText(getContext(), "Tu compra requiere receta médica. Selecciónala o sube una.", Toast.LENGTH_LONG).show();
-                binding.prescriptionWarningCard.requestFocus();
-                return;
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
             }
 
-            DeliveryDriver selectedDriver = viewModel.getSelectedDriver().getValue();
-            if (selectedDriver == null) {
-                Toast.makeText(getContext(), "Por favor, selecciona un domiciliario de la lista.", Toast.LENGTH_LONG).show();
-                binding.sectionDriver.requestFocus();
-                return;
-            }
-
-            binding.btnCheckout.setEnabled(false);
-
-            String address = cachedUser != null && cachedUser.getAddress() != null
-                    ? cachedUser.getAddress()
-                    : "";
-
-            viewModel.checkout(address, selectedPaymentMethod, appliedCouponCode, new Callback<Order>() {
-                @Override
-                public void onSuccess(Order order) {
-                    if (getActivity() == null) return;
-                    String msg = Order.PAYMENT_CASH.equals(selectedPaymentMethod)
-                            ? "Pedido confirmado. Paga en efectivo al recibir."
-                            : "Pedido confirmado. Paga con datáfono al recibir.";
-                    Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-                    binding.btnCheckout.setEnabled(true);
-
-                    binding.couponCodeInput.setText("");
-                    binding.couponCodeInput.setEnabled(true);
-                    binding.btnApplyCoupon.setEnabled(true);
-                    binding.btnApplyCoupon.setText("Aplicar");
-                    binding.txtCouponStatus.setVisibility(View.GONE);
-                    appliedCouponCode = null;
-
-                    setPaymentMethod(Order.PAYMENT_CARD_TERMINAL);
-
-                    BottomNavigationView nav = getActivity().findViewById(R.id.bottomNavigation);
-                    if (nav != null) {
-                        nav.setSelectedItemId(R.id.navigation_orders);
-                    }
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!updatingAddressText) {
+                    viewModel.setAddress(s != null ? s.toString() : "");
                 }
-
-                @Override
-                public void onError(int message) {
-                    if (getActivity() == null) return;
-                    binding.btnCheckout.setEnabled(true);
-                    Toast.makeText(getContext(), getString(message), Toast.LENGTH_LONG).show();
-                }
-            });
+            }
         });
     }
 
-    private void setupQuickPrescriptionButtons() {
-        binding.btnQuickPrescriptionCamera.setOnClickListener(v -> {
-            if (!viewModel.hasSession()) {
-                Toast.makeText(getContext(), "Inicia sesión para subir recetas", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            BottomNavigationView nav = getActivity() != null ? getActivity().findViewById(R.id.bottomNavigation) : null;
-            if (nav != null) {
-                nav.setSelectedItemId(R.id.navigation_prescription);
-            }
-            Toast.makeText(getContext(), "Por favor, carga tu fórmula médica desde la sección de Recetas aceptando los términos de ley.", Toast.LENGTH_LONG).show();
-        });
-
-        binding.btnQuickPrescriptionGallery.setOnClickListener(v -> {
-            if (!viewModel.hasSession()) {
-                Toast.makeText(getContext(), "Inicia sesión para subir recetas", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            BottomNavigationView nav = getActivity() != null ? getActivity().findViewById(R.id.bottomNavigation) : null;
-            if (nav != null) {
-                nav.setSelectedItemId(R.id.navigation_prescription);
-            }
-            Toast.makeText(getContext(), "Por favor, selecciona o sube tu fórmula médica desde la sección de Recetas.", Toast.LENGTH_LONG).show();
+    private void setupActions() {
+        binding.btnViewCatalog.setOnClickListener(v -> navigateToTab(R.id.navigation_catalog));
+        binding.btnPlaceOrder.setOnClickListener(v -> {
+            hideKeyboard(binding.btnPlaceOrder);
+            viewModel.placeOrder();
         });
     }
 
     private void observeViewModel() {
-        viewModel.getCurrentUser().observe(getViewLifecycleOwner(), user -> cachedUser = user);
+        viewModel.lines().observe(getViewLifecycleOwner(), lines ->
+                cartLineAdapter.submitList(lines != null ? lines : Collections.emptyList()));
 
-        viewModel.getCartLines().observe(getViewLifecycleOwner(), lines -> {
-            if (lines == null || lines.isEmpty()) {
-                binding.rvCartItems.setVisibility(View.GONE);
-                binding.txtEmptyCart.setVisibility(View.VISIBLE);
-                binding.paymentCard.setVisibility(View.GONE);
-                binding.couponCard.setVisibility(View.GONE);
-                binding.summaryCard.setVisibility(View.GONE);
-                binding.sectionDriver.setVisibility(View.GONE);
-                binding.prescriptionWarningCard.setVisibility(View.GONE);
-            } else {
-                binding.rvCartItems.setVisibility(View.VISIBLE);
-                binding.txtEmptyCart.setVisibility(View.GONE);
-                binding.paymentCard.setVisibility(View.VISIBLE);
-                binding.couponCard.setVisibility(View.VISIBLE);
-                binding.summaryCard.setVisibility(View.VISIBLE);
-                binding.sectionDriver.setVisibility(View.VISIBLE);
-                cartAdapter.setCartLines(lines);
+        viewModel.summary().observe(getViewLifecycleOwner(), this::renderSummary);
 
-                if (viewModel.cartRequiresPrescription()) {
-                    binding.prescriptionWarningCard.setVisibility(View.VISIBLE);
-                    updatePrescriptionWarningUI();
-                } else {
-                    binding.prescriptionWarningCard.setVisibility(View.GONE);
-                }
-            }
-
-            updateSummaryUI();
+        viewModel.drivers().observe(getViewLifecycleOwner(), drivers -> {
+            cachedDrivers = drivers != null ? drivers : Collections.emptyList();
+            driverAdapter.submitDrivers(cachedDrivers, cachedSelectedDriver);
         });
 
-        viewModel.getSelectedPrescription().observe(getViewLifecycleOwner(), prescription -> updatePrescriptionWarningUI());
+        viewModel.selectedDriver().observe(getViewLifecycleOwner(), driver -> {
+            cachedSelectedDriver = driver;
+            driverAdapter.submitDrivers(cachedDrivers, cachedSelectedDriver);
+        });
 
-        viewModel.getDrivers().observe(getViewLifecycleOwner(), drivers -> {
-            if (drivers != null) {
-                driverAdapter.setDrivers(drivers);
+        viewModel.availablePrescriptions().observe(getViewLifecycleOwner(), this::renderAvailablePrescriptions);
+
+        viewModel.selectedPrescription().observe(getViewLifecycleOwner(), prescription -> {
+            cachedSelectedPrescription = prescription;
+            syncSelectedPrescriptionText();
+        });
+
+        viewModel.paymentMethod().observe(getViewLifecycleOwner(), method -> {
+            int targetId = Order.PAYMENT_CARD_TERMINAL.equals(method)
+                    ? R.id.btnPayTerminal
+                    : R.id.btnPayCash;
+            if (binding.paymentToggleGroup.getCheckedButtonId() != targetId) {
+                updatingPaymentToggle = true;
+                binding.paymentToggleGroup.check(targetId);
+                updatingPaymentToggle = false;
             }
         });
 
-        viewModel.getSelectedDriver().observe(getViewLifecycleOwner(), driver -> driverAdapter.setSelectedDriver(driver));
+        viewModel.couponError().observe(getViewLifecycleOwner(), errorRes ->
+                binding.couponInputLayout.setError(errorRes != null ? getString(errorRes) : null));
+
+        viewModel.address().observe(getViewLifecycleOwner(), address -> {
+            String value = address != null ? address : "";
+            CharSequence current = binding.addressInput.getText();
+            if (current == null || !value.equals(current.toString())) {
+                updatingAddressText = true;
+                binding.addressInput.setText(value);
+                binding.addressInput.setSelection(value.length());
+                updatingAddressText = false;
+            }
+        });
+
+        viewModel.placingOrder().observe(getViewLifecycleOwner(), isLoading -> {
+            boolean loading = Boolean.TRUE.equals(isLoading);
+            binding.btnPlaceOrder.setEnabled(!loading);
+            binding.btnPlaceOrder.setText(loading ? "" : getString(R.string.cart_place_order));
+            binding.placeOrderProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        });
+
+        viewModel.orderPlacedEvent().observe(getViewLifecycleOwner(), event -> {
+            Long orderId = event != null ? event.consume() : null;
+            if (orderId == null) {
+                return;
+            }
+            View host = requireActivity().findViewById(R.id.fragmentContainer);
+            if (host != null) {
+                showAnchoredSnackbar(host, getString(R.string.cart_order_placed, orderId));
+            }
+            navigateToTab(R.id.navigation_orders);
+        });
+
+        viewModel.errorEvent().observe(getViewLifecycleOwner(), event -> {
+            Integer messageRes = event != null ? event.consume() : null;
+            if (messageRes == null) {
+                return;
+            }
+            showAnchoredSnackbar(binding.getRoot(), getString(messageRes));
+        });
     }
 
-    private void updateSummaryUI() {
-        CartSummary summary = viewModel.summarizeCart(appliedCouponCode);
-
-        binding.txtCartSubtotal.setText(Money.format(summary.subtotal()));
-        binding.txtCartTotal.setText(Money.format(summary.total()));
-        binding.txtShippingCost.setText(Money.format(summary.shipping()));
-
-        if (!summary.isEmpty() && summary.shipping() == 0) {
-            binding.txtShippingBadge.setVisibility(View.VISIBLE);
-        } else {
-            binding.txtShippingBadge.setVisibility(View.GONE);
+    private void renderSummary(@Nullable CartSummary summary) {
+        if (summary == null || summary.isEmpty()) {
+            binding.emptyStateContainer.setVisibility(View.VISIBLE);
+            binding.cartScrollView.setVisibility(View.GONE);
+            binding.bottomCheckoutBar.setVisibility(View.GONE);
+            return;
         }
 
-        if (summary.discount() > 0) {
+        binding.emptyStateContainer.setVisibility(View.GONE);
+        binding.cartScrollView.setVisibility(View.VISIBLE);
+        binding.bottomCheckoutBar.setVisibility(View.VISIBLE);
+
+        binding.txtProductCount.setText(getResources().getQuantityString(
+                R.plurals.cart_product_count, summary.units(), summary.units()));
+        binding.txtSubtotal.setText(Money.format(summary.subtotal()));
+
+        if (summary.shipping() == 0L) {
+            binding.txtShippingFreeBadge.setVisibility(View.VISIBLE);
+            binding.txtShippingValue.setVisibility(View.GONE);
+            binding.txtFreeShippingHint.setVisibility(View.GONE);
+        } else {
+            binding.txtShippingFreeBadge.setVisibility(View.GONE);
+            binding.txtShippingValue.setVisibility(View.VISIBLE);
+            binding.txtShippingValue.setText(Money.format(summary.shipping()));
+            binding.txtFreeShippingHint.setVisibility(View.VISIBLE);
+        }
+
+        if (summary.discount() > 0L && summary.couponCode() != null) {
             binding.discountRow.setVisibility(View.VISIBLE);
-            binding.txtDiscountAmount.setText("- " + Money.format(summary.discount()));
+            binding.txtDiscountLabel.setText(
+                    getString(R.string.cart_discount_label, summary.couponCode()));
+            binding.txtDiscountValue.setText(Money.format(-summary.discount()));
         } else {
             binding.discountRow.setVisibility(View.GONE);
         }
+
+        binding.txtTotal.setText(Money.format(summary.total()));
+        binding.rxNoticeCard.setVisibility(
+                summary.requiresPrescription() ? View.VISIBLE : View.GONE);
+
+        renderCouponSummary(summary);
     }
 
-    private void updatePrescriptionWarningUI() {
-        if (!viewModel.cartRequiresPrescription()) return;
+    private void renderCouponSummary(@NonNull CartSummary summary) {
+        String code = summary.couponCode();
+        if (code != null && summary.discountPercent() > 0) {
+            couponApplied = true;
+            binding.couponInputLayout.setError(null);
+            binding.couponInputLayout.setHelperText(
+                    getString(R.string.cart_coupon_applied, summary.discountPercent()));
+            int successColor = MaterialColors.getColor(
+                    binding.couponInputLayout, R.attr.colorSuccess);
+            binding.couponInputLayout.setHelperTextColor(ColorStateList.valueOf(successColor));
 
-        if (viewModel.getSelectedPrescription().getValue() == null) {
-            binding.prescriptionWarningContainer.setBackgroundColor(Color.parseColor("#FFEBEE"));
-            binding.txtPrescriptionWarningTitle.setText("Fórmula Médica Requerida");
-            binding.txtPrescriptionWarningTitle.setTextColor(Color.parseColor("#C62828"));
-            binding.txtPrescriptionWarningMessage.setText("Tu carrito contiene productos que requieren fórmula médica. Puedes cargarla rápidamente aquí abajo usando tu cámara o galería, o ve a la pestaña 'Recetas' para administrar tu historial.");
-            binding.txtSelectedPrescriptionStatus.setVisibility(View.GONE);
-            binding.quickPrescriptionButtonsContainer.setVisibility(View.VISIBLE);
+            CharSequence current = binding.couponCodeInput.getText();
+            if (current == null || !code.equals(current.toString())) {
+                updatingCouponText = true;
+                binding.couponCodeInput.setText(code);
+                updatingCouponText = false;
+            }
+            binding.couponCodeInput.setEnabled(false);
+            binding.btnCouponAction.setText(R.string.cart_coupon_remove);
         } else {
-            binding.prescriptionWarningContainer.setBackgroundColor(Color.parseColor("#E8F5E9"));
-            binding.txtPrescriptionWarningTitle.setText("Receta Asociada con Éxito");
-            binding.txtPrescriptionWarningTitle.setTextColor(Color.parseColor("#2E7D32"));
-            binding.txtPrescriptionWarningMessage.setText("La receta médica seleccionada se enviará con tu pedido.");
-            binding.txtSelectedPrescriptionStatus.setVisibility(View.VISIBLE);
-            binding.txtSelectedPrescriptionStatus.setText("Receta #" + viewModel.getSelectedPrescription().getValue().getId() + " vinculada");
-            binding.quickPrescriptionButtonsContainer.setVisibility(View.GONE);
+            boolean wasApplied = couponApplied;
+            couponApplied = false;
+            binding.couponInputLayout.setHelperText(null);
+            binding.couponCodeInput.setEnabled(true);
+            binding.btnCouponAction.setText(R.string.cart_coupon_apply);
+            if (wasApplied) {
+                updatingCouponText = true;
+                binding.couponCodeInput.setText("");
+                updatingCouponText = false;
+            }
+        }
+    }
+
+    private void renderAvailablePrescriptions(@Nullable List<Prescription> prescriptions) {
+        cachedAvailablePrescriptions = prescriptions != null ? prescriptions : Collections.emptyList();
+        if (cachedAvailablePrescriptions.isEmpty()) {
+            binding.rxDropdownLayout.setVisibility(View.GONE);
+            binding.rxEmptyContainer.setVisibility(View.VISIBLE);
+            binding.rxDropdownInput.setAdapter(null);
+            binding.rxDropdownInput.setText("", false);
+            return;
+        }
+
+        binding.rxDropdownLayout.setVisibility(View.VISIBLE);
+        binding.rxEmptyContainer.setVisibility(View.GONE);
+
+        String[] labels = new String[cachedAvailablePrescriptions.size()];
+        for (int i = 0; i < cachedAvailablePrescriptions.size(); i++) {
+            labels[i] = formatPrescriptionLabel(cachedAvailablePrescriptions.get(i));
+        }
+        binding.rxDropdownInput.setSimpleItems(labels);
+        syncSelectedPrescriptionText();
+    }
+
+    private void syncSelectedPrescriptionText() {
+        if (binding == null) {
+            return;
+        }
+        if (cachedAvailablePrescriptions.isEmpty()) {
+            binding.rxDropdownInput.setText("", false);
+            return;
+        }
+        Prescription target = cachedSelectedPrescription != null
+                ? cachedSelectedPrescription
+                : cachedAvailablePrescriptions.get(0);
+        binding.rxDropdownInput.setText(formatPrescriptionLabel(target), false);
+    }
+
+    private String formatPrescriptionLabel(@NonNull Prescription prescription) {
+        return getString(
+                R.string.cart_rx_item_format,
+                prescription.getTitle(),
+                Dates.shortDate(requireContext(), prescription.getCreatedAt())
+        );
+    }
+
+    private void showAnchoredSnackbar(@NonNull View anchorParent, @NonNull String message) {
+        Snackbar snackbar = Snackbar.make(anchorParent, message, Snackbar.LENGTH_LONG);
+        View bottomNav = requireActivity().findViewById(R.id.bottomNavigation);
+        if (bottomNav != null) {
+            snackbar.setAnchorView(bottomNav);
+        }
+        snackbar.show();
+    }
+
+    private void navigateToTab(@IdRes int tabId) {
+        if (getActivity() instanceof MainNavigator) {
+            ((MainNavigator) getActivity()).showTab(tabId);
+        }
+    }
+
+    private void hideKeyboard(@NonNull View view) {
+        InputMethodManager imm = (InputMethodManager) requireContext()
+                .getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
     }
 
@@ -326,5 +425,10 @@ public class CartFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        cachedDrivers = Collections.emptyList();
+        cachedSelectedDriver = null;
+        cachedAvailablePrescriptions = Collections.emptyList();
+        cachedSelectedPrescription = null;
+        couponApplied = false;
     }
 }
