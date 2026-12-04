@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:layout_height="match_parent">
 
     <!-- Cabecera del catálogo con dirección y buscador -->
     <LinearLayout
@@ -44,6 +43,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:alpha="0.85"
+                    android:importantForAccessibility="no"
                     android:maxLines="1"
                     android:text="@string/catalog_deliver_to"
                     android:textAppearance="@style/TextAppearance.Boticaria.Caption"
@@ -71,6 +71,7 @@
                         android:layout_marginStart="@dimen/space_xs"
                         android:layout_marginEnd="@dimen/space_xs"
                         android:ellipsize="end"
+                        android:importantForAccessibility="no"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
                         android:textColor="?attr/colorOnCatalogHeader"
@@ -118,6 +119,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/catalog_search_hint"
                 android:importantForAutofill="no"
+                android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/touch_target"
                 tools:targetApi="o" />
 
@@ -240,6 +242,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:accessibilityLiveRegion="polite"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Boticaria.Body"
             android:textColor="?attr/colorOnSurfaceVariant"
