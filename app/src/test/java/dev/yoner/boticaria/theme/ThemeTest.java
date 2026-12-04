@@ -36,7 +36,8 @@ public class ThemeTest {
             {R.color.bt_on_surface_variant, R.color.bt_surface_variant},
             {R.color.bt_success, R.color.bt_success_container},
             {R.color.bt_on_catalog_header, R.color.bt_catalog_header},
-            {R.color.bt_on_surface_inverse, R.color.bt_surface_inverse}
+            {R.color.bt_on_surface_inverse, R.color.bt_surface_inverse},
+            {R.color.bt_primary_inverse, R.color.bt_surface_inverse}
     };
 
     @Test
@@ -95,7 +96,7 @@ public class ThemeTest {
     public void temaOscuroDesactivaSuperposicionYResuelveColoresInversos() {
         Context themed = themedContext();
         assertFalse(resolveThemeBoolean(themed, com.google.android.material.R.attr.elevationOverlayEnabled));
-        assertEquals(0xFFD32F3A, resolveThemeColor(themed, com.google.android.material.R.attr.colorPrimaryInverse));
+        assertEquals(0xFFBF2631, resolveThemeColor(themed, com.google.android.material.R.attr.colorPrimaryInverse));
         assertEquals(0xFFECEEF2, resolveThemeColor(themed, com.google.android.material.R.attr.colorSurfaceInverse));
         assertEquals(0xFF1C2026, resolveThemeColor(themed, com.google.android.material.R.attr.colorOnSurfaceInverse));
     }

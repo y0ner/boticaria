@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.os.ConfigurationCompat;
-import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -163,19 +162,18 @@ public class DriverAdapter extends ListAdapter<DriverAdapter.DriverOption, Drive
             Context context = vehicleView.getContext();
             Drawable icon = AppCompatResources.getDrawable(context, iconRes);
             if (icon == null) {
-                TextViewCompat.setCompoundDrawablesRelative(vehicleView, null, null, null, null);
+                vehicleView.setCompoundDrawablesRelative(null, null, null, null);
                 return;
             }
             Drawable mutated = icon.mutate();
             int size = context.getResources().getDimensionPixelSize(R.dimen.icon_sm);
             mutated.setBounds(0, 0, size, size);
-            TextViewCompat.setCompoundDrawablesRelative(vehicleView, mutated, null, null, null);
+            vehicleView.setCompoundDrawablesRelative(mutated, null, null, null);
             int tintColor = MaterialColors.getColor(
                     vehicleView,
                     com.google.android.material.R.attr.colorOnSurfaceVariant
             );
-            TextViewCompat.setCompoundDrawableTintList(
-                    vehicleView,
+            vehicleView.setCompoundDrawableTintList(
                     ColorStateList.valueOf(tintColor)
             );
         }

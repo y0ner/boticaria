@@ -29,7 +29,7 @@
     <color name="bt_on_error">#601410</color>
 
     <!-- Superficie inversa (Snackbar y componentes inversos) -->
-    <color name="bt_primary_inverse">#D32F3A</color>
+    <color name="bt_primary_inverse">#BF2631</color>
     <color name="bt_surface_inverse">#ECEEF2</color>
     <color name="bt_on_surface_inverse">#1C2026</color>
 </resources>
