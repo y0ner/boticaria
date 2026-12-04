@@ -1,87 +1,162 @@
 package dev.yoner.boticaria.data.model;
 
 import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "orders")
+/** Pedido local cuyos montos están en pesos enteros y la etapa se calcula desde createdAt. */
+@Entity(
+        tableName = "orders",
+        foreignKeys = {
+                @ForeignKey(
+                        entity = User.class,
+                        parentColumns = "id",
+                        childColumns = "userId",
+                        onDelete = ForeignKey.CASCADE
+                ),
+                @ForeignKey(
+                        entity = DeliveryDriver.class,
+                        parentColumns = "id",
+                        childColumns = "driverId"
+                )
+        },
+        indices = {
+                @Index("userId"),
+                @Index("driverId")
+        }
+)
 public class Order {
-    @PrimaryKey(autoGenerate = true)
-    private int id;
-    private int userId;
-    private int deliveryDriverId;
-    private int prescriptionId;
-    private double totalPrice;
-    private String address;
-    private String status; // "Pendiente", "Preparando", "En camino", "Entregado"
-    private String createdAt;
-    private boolean isSynced; // true si ya se sincronizó con el webservice/nube, false si se guardó offline
-    private String paymentMethod; // "Tarjeta" o "Contraentrega"
-    private String couponCode;    // Código de cupón aplicado (puede ser null)
-    private double discount;      // Descuento aplicado por cupón
+    public static final String PAYMENT_CASH = "cash";
+    public static final String PAYMENT_CARD_TERMINAL = "card_terminal";
 
-    @androidx.room.Ignore
-    public Order(int userId, int deliveryDriverId, int prescriptionId, double totalPrice, String address, String status, String createdAt, boolean isSynced) {
-        this.userId = userId;
-        this.deliveryDriverId = deliveryDriverId;
-        this.prescriptionId = prescriptionId;
-        this.totalPrice = totalPrice;
-        this.address = address;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.isSynced = isSynced;
-        this.paymentMethod = "Tarjeta";
-        this.couponCode = null;
-        this.discount = 0.0;
+    @PrimaryKey(autoGenerate = true)
+    private long id;
+    private long userId;
+    private long driverId;
+    private long subtotal;
+    private long discount;
+    private long shipping;
+    private long total;
+    private String couponCode;
+    private String paymentMethod;
+    private String address;
+    private long createdAt;
+
+    public Order() {
     }
 
-    public Order(int userId, int deliveryDriverId, int prescriptionId, double totalPrice, String address, String status, String createdAt, boolean isSynced, String paymentMethod, String couponCode, double discount) {
+    @Ignore
+    public Order(
+            long userId,
+            long driverId,
+            long subtotal,
+            long discount,
+            long shipping,
+            long total,
+            String couponCode,
+            String paymentMethod,
+            String address,
+            long createdAt
+    ) {
         this.userId = userId;
-        this.deliveryDriverId = deliveryDriverId;
-        this.prescriptionId = prescriptionId;
-        this.totalPrice = totalPrice;
-        this.address = address;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.isSynced = isSynced;
-        this.paymentMethod = paymentMethod;
+        this.driverId = driverId;
+        this.subtotal = subtotal;
+        this.discount = discount;
+        this.shipping = shipping;
+        this.total = total;
         this.couponCode = couponCode;
+        this.paymentMethod = paymentMethod;
+        this.address = address;
+        this.createdAt = createdAt;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public long getDriverId() {
+        return driverId;
+    }
+
+    public void setDriverId(long driverId) {
+        this.driverId = driverId;
+    }
+
+    public long getSubtotal() {
+        return subtotal;
+    }
+
+    public void setSubtotal(long subtotal) {
+        this.subtotal = subtotal;
+    }
+
+    public long getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(long discount) {
         this.discount = discount;
     }
 
-    // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public long getShipping() {
+        return shipping;
+    }
 
-    public int getUserId() { return userId; }
-    public void setUserId(int userId) { this.userId = userId; }
+    public void setShipping(long shipping) {
+        this.shipping = shipping;
+    }
 
-    public int getDeliveryDriverId() { return deliveryDriverId; }
-    public void setDeliveryDriverId(int deliveryDriverId) { this.deliveryDriverId = deliveryDriverId; }
+    public long getTotal() {
+        return total;
+    }
 
-    public int getPrescriptionId() { return prescriptionId; }
-    public void setPrescriptionId(int prescriptionId) { this.prescriptionId = prescriptionId; }
+    public void setTotal(long total) {
+        this.total = total;
+    }
 
-    public double getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+    public String getCouponCode() {
+        return couponCode;
+    }
 
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public void setCouponCode(String couponCode) {
+        this.couponCode = couponCode;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
 
-    public String getCreatedAt() { return createdAt; }
-    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
 
-    public boolean isSynced() { return isSynced; }
-    public void setSynced(boolean synced) { isSynced = synced; }
+    public String getAddress() {
+        return address;
+    }
 
-    public String getPaymentMethod() { return paymentMethod; }
-    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public void setAddress(String address) {
+        this.address = address;
+    }
 
-    public String getCouponCode() { return couponCode; }
-    public void setCouponCode(String couponCode) { this.couponCode = couponCode; }
+    public long getCreatedAt() {
+        return createdAt;
+    }
 
-    public double getDiscount() { return discount; }
-    public void setDiscount(double discount) { this.discount = discount; }
+    public void setCreatedAt(long createdAt) {
+        this.createdAt = createdAt;
+    }
 }

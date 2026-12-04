@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_generic">Ocurrió un error inesperado. Intenta de nuevo.</string>
+    <string name="error_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="error_email_taken">Ya existe una cuenta con este correo.</string>
+    <string name="error_invalid_email">Ingresa un correo electrónico válido.</string>
+    <string name="error_weak_password">La contraseña debe tener al menos 8 caracteres.</string>
+    <string name="error_required_fields">Completa todos los campos obligatorios.</string>
+    <string name="error_no_session">Inicia sesión para continuar.</string>
+    <string name="error_cart_empty">Tu carrito está vacío.</string>
+    <string name="error_driver_unavailable">El domiciliario elegido no está disponible.</string>
+    <string name="error_invalid_payment">Selecciona un método de pago válido.</string>
+    <string name="error_address_required">Ingresa una dirección de entrega.</string>
+    <string name="error_prescription_required">Adjunta una fórmula médica disponible para este pedido.</string>
+    <string name="error_prescription_in_use">Esta fórmula médica ya está asociada a un pedido.</string>
+</resources>

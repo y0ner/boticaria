@@ -1,23 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Roles principales -->
+    <color name="bt_primary">#D32F3A</color>
+    <color name="bt_on_primary">#FFFFFF</color>
+    <color name="bt_primary_container">#FCE4E5</color>
+    <color name="bt_on_primary_container">#A3202A</color>
+
+    <!-- Crema (reemplaza el amarillo anterior) -->
+    <color name="bt_secondary_container">#FFF1E6</color>
+    <color name="bt_on_secondary_container">#9A3412</color>
+
+    <!-- Superficies y texto -->
+    <color name="bt_background">#F7F8FA</color>
+    <color name="bt_surface">#FFFFFF</color>
+    <color name="bt_surface_variant">#F0F2F5</color>
+    <color name="bt_on_surface">#1C2026</color>
+    <color name="bt_on_surface_variant">#5F6670</color>
+    <color name="bt_text_secondary_strong">#3D434D</color>
+    <color name="bt_outline">#E3E6EA</color>
+
+    <!-- Semántica y cabecera -->
+    <color name="bt_success">#166B42</color>
+    <color name="bt_success_container">#E3F4EA</color>
+    <color name="bt_rating">#E39A2B</color>
+    <color name="bt_catalog_header">#D32F3A</color>
+    <color name="bt_on_catalog_header">#FFFFFF</color>
+    <color name="bt_error">#B3261E</color>
+    <color name="bt_on_error">#FFFFFF</color>
+
+    <!-- Alias heredados: se borran en la oleada 3 -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    
-    <!-- Colores de marca -->
-    <color name="red_primary">#E51A24</color>
-    <color name="yellow_secondary">#FFD400</color>
-    
-    <!-- Colores Neutros y Estilo -->
-    <color name="gray_background">#F8F9FA</color>
-    <color name="gray_text_dark">#212529</color>
-    <color name="gray_text_muted">#757575</color>
-    <color name="gray_border">#E0E0E0</color>
-    <color name="red_light">#FFEBEE</color>
-    <color name="yellow_light">#FFFDE7</color>
-    
-    <!-- Estados de Sincronización y Pedidos -->
-    <color name="green_online">#4CAF50</color>
-    <color name="green_online_dark">#388E3C</color>
-    <color name="red_offline">#F44336</color>
-    <color name="orange_pending">#FF9800</color>
+    <color name="red_primary">@color/bt_primary</color>
+    <color name="gray_text_dark">@color/bt_on_surface</color>
+    <color name="gray_text_muted">@color/bt_on_surface_variant</color>
+    <color name="gray_border">@color/bt_outline</color>
+    <color name="gray_background">@color/bt_background</color>
+    <color name="red_light">@color/bt_primary_container</color>
+    <color name="yellow_secondary">@color/bt_secondary_container</color>
+    <color name="yellow_light">@color/bt_secondary_container</color>
+    <color name="green_online">@color/bt_success</color>
+    <color name="green_online_dark">@color/bt_success</color>
+    <color name="red_offline">@color/bt_error</color>
+    <color name="orange_pending">@color/bt_on_secondary_container</color>
 </resources>
