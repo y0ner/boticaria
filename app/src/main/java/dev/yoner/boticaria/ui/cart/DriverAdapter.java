@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.os.ConfigurationCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -173,7 +174,8 @@ public class DriverAdapter extends ListAdapter<DriverAdapter.DriverOption, Drive
                     vehicleView,
                     com.google.android.material.R.attr.colorOnSurfaceVariant
             );
-            vehicleView.setCompoundDrawableTintList(
+            TextViewCompat.setCompoundDrawableTintList(
+                    vehicleView,
                     ColorStateList.valueOf(tintColor)
             );
         }
