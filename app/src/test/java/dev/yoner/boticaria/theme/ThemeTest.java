@@ -1,6 +1,7 @@
 package dev.yoner.boticaria.theme;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -34,7 +35,8 @@ public class ThemeTest {
             {R.color.bt_on_surface_variant, R.color.bt_background},
             {R.color.bt_on_surface_variant, R.color.bt_surface_variant},
             {R.color.bt_success, R.color.bt_success_container},
-            {R.color.bt_on_catalog_header, R.color.bt_catalog_header}
+            {R.color.bt_on_catalog_header, R.color.bt_catalog_header},
+            {R.color.bt_on_surface_inverse, R.color.bt_surface_inverse}
     };
 
     @Test
@@ -77,9 +79,38 @@ public class ThemeTest {
         assertAllPairsMeetContrast(ApplicationProvider.getApplicationContext(), "oscuro");
     }
 
+    @Test
+    @Config(qualifiers = "notnight")
+    public void temaClaroDesactivaSuperposicionYResuelveColoresInversos() {
+        Context themed = themedContext();
+        assertFalse(resolveThemeBoolean(themed, com.google.android.material.R.attr.elevationOverlayEnabled));
+        assertEquals(0xFFFFFFFF, resolveThemeColor(themed, com.google.android.material.R.attr.colorSurfaceContainerLow));
+        assertEquals(0xFFFF6B70, resolveThemeColor(themed, com.google.android.material.R.attr.colorPrimaryInverse));
+        assertEquals(0xFF2B2F36, resolveThemeColor(themed, com.google.android.material.R.attr.colorSurfaceInverse));
+        assertEquals(0xFFECEEF2, resolveThemeColor(themed, com.google.android.material.R.attr.colorOnSurfaceInverse));
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    public void temaOscuroDesactivaSuperposicionYResuelveColoresInversos() {
+        Context themed = themedContext();
+        assertFalse(resolveThemeBoolean(themed, com.google.android.material.R.attr.elevationOverlayEnabled));
+        assertEquals(0xFFD32F3A, resolveThemeColor(themed, com.google.android.material.R.attr.colorPrimaryInverse));
+        assertEquals(0xFFECEEF2, resolveThemeColor(themed, com.google.android.material.R.attr.colorSurfaceInverse));
+        assertEquals(0xFF1C2026, resolveThemeColor(themed, com.google.android.material.R.attr.colorOnSurfaceInverse));
+    }
+
     private static Context themedContext() {
         Context appContext = ApplicationProvider.getApplicationContext();
         return new ContextThemeWrapper(appContext, R.style.Theme_Boticaria);
+    }
+
+    private static boolean resolveThemeBoolean(Context context, int attrRes) {
+        TypedValue typedValue = new TypedValue();
+        boolean resolved = context.getTheme().resolveAttribute(attrRes, typedValue, true);
+        assertTrue("No se resolvió el atributo booleano del tema: " + attrRes, resolved);
+        assertEquals("El atributo no es booleano: " + attrRes, TypedValue.TYPE_INT_BOOLEAN, typedValue.type);
+        return typedValue.data != 0;
     }
 
     private static int resolveThemeColor(Context context, int attrRes) {
