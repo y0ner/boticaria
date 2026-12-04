@@ -1,585 +1,587 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gray_background"
-    android:fillViewport="true">
+    android:background="?android:attr/colorBackground">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:id="@+id/emptyStateContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="@dimen/space_xl"
+        android:paddingTop="@dimen/space_xl"
+        android:paddingEnd="@dimen/space_xl"
+        android:paddingBottom="@dimen/space_xl"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/avatar_profile"
+            android:layout_height="@dimen/avatar_profile"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_nav_cart"
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mi Carrito de Compras"
-            android:textColor="@color/gray_text_dark"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
-
-        <!-- LISTA DE PRODUCTOS EN EL CARRITO -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvCartItems"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false"
-            tools:listitem="@layout/item_cart" />
-
-        <!-- MENSAJE DE CARRITO VACÍO -->
-        <TextView
-            android:id="@+id/txtEmptyCart"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Tu carrito está vacío. ¡Agrega productos desde el catálogo!"
-            android:textColor="@color/gray_text_muted"
-            android:textSize="14sp"
+            android:layout_marginTop="@dimen/space_lg"
             android:gravity="center"
-            android:layout_marginVertical="32dp"
-            android:visibility="gone" />
+            android:text="@string/cart_empty_title"
+            android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
 
-        <!-- ALERTA / REQUISITO DE RECETA MÉDICA -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/prescriptionWarningCard"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            android:visibility="gone">
+            android:layout_marginTop="@dimen/space_sm"
+            android:gravity="center"
+            android:text="@string/cart_empty_subtitle"
+            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <LinearLayout
-                android:id="@+id/prescriptionWarningContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:background="@color/red_light">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnViewCatalog"
+            style="@style/Widget.Boticaria.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:text="@string/cart_empty_action" />
+    </LinearLayout>
 
-                <TextView
-                    android:id="@+id/txtPrescriptionWarningTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Fórmula Médica Requerida"
-                    android:textColor="@color/red_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/cartScrollView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/bottomCheckoutBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-                <TextView
-                    android:id="@+id/txtPrescriptionWarningMessage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Tienes productos en el carrito que requieren receta. Ve a la pestaña 'Recetas' para cargar una o selecciónala en el historial."
-                    android:textColor="@color/gray_text_dark"
-                    android:textSize="12sp"
-                    android:layout_marginTop="4dp" />
-
-                <!-- BOTONES DE CARGA RÁPIDA DESDE EL CARRITO -->
-                <LinearLayout
-                    android:id="@+id/quickPrescriptionButtonsContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp"
-                    android:weightSum="2">
-
-                    <Button
-                        android:id="@+id/btnQuickPrescriptionCamera"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="38dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="4dp"
-                        android:text="Foto Cámara"
-                        android:textSize="11sp"
-                        app:icon="@android:drawable/ic_menu_camera"
-                        app:iconSize="14dp"
-                        android:backgroundTint="@color/white"
-                        android:textColor="@color/red_primary"
-                        android:padding="0dp"/>
-
-                    <Button
-                        android:id="@+id/btnQuickPrescriptionGallery"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp"
-                        android:layout_height="38dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="4dp"
-                        android:text="Subir Galería"
-                        android:textSize="11sp"
-                        app:icon="@android:drawable/ic_menu_gallery"
-                        app:iconSize="14dp"
-                        android:backgroundTint="@color/white"
-                        android:textColor="@color/red_primary"
-                        android:padding="0dp"/>
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/txtSelectedPrescriptionStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Receta Seleccionada: Ninguna"
-                    android:textColor="@color/green_online_dark"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="8dp"
-                    android:visibility="visible" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
-        <!-- SELECCIÓN DE DOMICILIARIO -->
         <LinearLayout
-            android:id="@+id/sectionDriver"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="24dp">
+            android:paddingTop="@dimen/screen_margin"
+            android:paddingBottom="@dimen/screen_margin">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin">
+
+                <TextView
+                    android:id="@+id/txtCartTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/cart_title"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Title" />
+
+                <TextView
+                    android:id="@+id/txtProductCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+                    tools:text="3 productos" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCartLines"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                tools:itemCount="2"
+                tools:listitem="@layout/item_cart" />
+
+            <!-- Aviso y selección de fórmula médica -->
+            <LinearLayout
+                android:id="@+id/rxNoticeCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:background="@drawable/bg_notice_rx"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/space_md"
+                android:paddingTop="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_lg"
+                        android:layout_height="@dimen/icon_lg"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_file"
+                        app:tint="?attr/colorOnPrimaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1"
+                        android:text="@string/cart_rx_required_title"
+                        android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                        android:textColor="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/rxDropdownLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:hint="@string/cart_rx_select_label"
+                    app:boxBackgroundColor="?attr/colorSurface"
+                    app:boxStrokeColor="@color/text_input_stroke"
+                    app:shapeAppearance="@style/ShapeAppearance.Boticaria.Corner.Medium">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/rxDropdownInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                        tools:text="Control de tensión · 12 nov 2026" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:id="@+id/rxEmptyContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cart_rx_empty"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                        android:textColor="?attr/textColorSecondaryStrong" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUploadPrescription"
+                        style="@style/Widget.Boticaria.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:text="@string/cart_rx_upload_action"
+                        app:backgroundTint="?attr/colorSurface" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Selección de domiciliario -->
+            <TextView
+                android:id="@+id/txtDriversTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:text="@string/cart_drivers_title"
+                android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Elige tu Domiciliario Favorito"
-                android:textColor="@color/gray_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Puedes seleccionar un repartidor específico para tu envío:"
-                android:textColor="@color/gray_text_muted"
-                android:textSize="12sp"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:text="@string/cart_drivers_subtitle"
+                android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDrivers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_driver" />
+                android:layout_marginTop="@dimen/space_sm"
+                android:clipToPadding="false"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                tools:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:listitem="@layout/item_driver"
+                tools:orientation="horizontal" />
+
+            <!-- Método de pago al recibir -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Boticaria.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingBottom="@dimen/space_lg">
+
+                    <TextView
+                        android:id="@+id/txtPaymentTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cart_payment_title"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/paymentToggleGroup"
+                        style="@style/Widget.Material3.MaterialButtonToggleGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:spacing="@dimen/space_sm"
+                        app:checkedButton="@id/btnPayCash"
+                        app:innerCornerSize="@dimen/radius_segment"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPayCash"
+                            style="@style/Widget.Boticaria.Button.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingStart="@dimen/space_sm"
+                            android:paddingEnd="@dimen/space_sm"
+                            android:text="@string/cart_payment_cash"
+                            app:icon="@drawable/ic_cash" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPayTerminal"
+                            style="@style/Widget.Boticaria.Button.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingStart="@dimen/space_sm"
+                            android:paddingEnd="@dimen/space_sm"
+                            android:text="@string/cart_payment_card_terminal"
+                            app:icon="@drawable/ic_card_terminal" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:text="@string/cart_payment_note"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Cupón de descuento -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Boticaria.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingBottom="@dimen/space_md">
+
+                    <TextView
+                        android:id="@+id/txtCouponTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cart_coupon_title"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/couponInputLayout"
+                            style="@style/Widget.Boticaria.TextInputLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_sm"
+                            android:hint="@string/cart_coupon_hint"
+                            app:errorEnabled="true"
+                            app:helperTextEnabled="true"
+                            app:layout_constraintEnd_toStartOf="@id/btnCouponAction"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/couponCodeInput"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:inputType="textCapCharacters"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.Boticaria.Body" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCouponAction"
+                            style="@style/Widget.Boticaria.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:text="@string/cart_coupon_apply"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/couponInputLayout" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Dirección de entrega -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Boticaria.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingBottom="@dimen/space_lg">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/addressInputLayout"
+                        style="@style/Widget.Boticaria.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/cart_address_hint"
+                        app:startIconDrawable="@drawable/ic_location"
+                        app:startIconTint="?attr/colorOnSurfaceVariant">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/addressInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPostalAddress|textMultiLine"
+                            android:maxLines="3"
+                            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                            tools:text="Cra. 15 # 22-40, apto 302" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Resumen del pedido -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Boticaria.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingBottom="@dimen/space_lg">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/cart_summary_subtotal"
+                            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/txtSubtotal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                            tools:text="$ 59.900" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/cart_summary_shipping"
+                            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/txtShippingFreeBadge"
+                            style="@style/Widget.Boticaria.Badge.Success"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cart_shipping_free"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <TextView
+                            android:id="@+id/txtShippingValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                            tools:text="$ 5.000"
+                            tools:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtFreeShippingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:text="@string/cart_free_shipping_hint"
+                        android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/discountRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_sm"
+                            android:layout_height="@dimen/icon_sm"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_coupon"
+                            app:tint="?attr/colorSuccess" />
+
+                        <TextView
+                            android:id="@+id/txtDiscountLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_xs"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                            android:textColor="?attr/colorSuccess"
+                            tools:text="Descuento (SALUD20)" />
+
+                        <TextView
+                            android:id="@+id/txtDiscountValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                            android:textColor="?attr/colorSuccess"
+                            tools:text="-$ 11.980" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/bottomCheckoutBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_bar"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_md"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/screen_margin"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/cart_total_label"
+                android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+
+            <TextView
+                android:id="@+id/txtTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Boticaria.PriceLarge"
+                tools:text="$ 53.910" />
         </LinearLayout>
 
-        <!-- MÉTODO DE PAGO -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/paymentCard"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
-            app:cardBackgroundColor="@color/white">
+            android:layout_marginTop="@dimen/space_md">
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPlaceOrder"
+                style="@style/Widget.Boticaria.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:text="@string/cart_place_order" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Método de Pago"
-                    android:textColor="@color/gray_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="14dp"
-                    app:drawableStartCompat="@android:drawable/ic_lock_lock"
-                    android:drawablePadding="8dp"
-                    app:drawableTint="@color/green_online" />
-
-                <!-- Selector de método: Tarjeta / Contraentrega -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2"
-                    android:layout_marginBottom="16dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPayCard"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="6dp"
-                        android:text="💳 Tarjeta"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:padding="0dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:gravity="center"
-                        android:backgroundTint="@color/red_primary"
-                        android:textColor="@color/white"
-                        app:cornerRadius="10dp"
-                        app:strokeWidth="0dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPayCash"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="6dp"
-                        android:text="💵 Contraentrega"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:padding="0dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:gravity="center"
-                        android:backgroundTint="@color/gray_background"
-                        android:textColor="@color/gray_text_dark"
-                        app:cornerRadius="10dp"
-                        app:strokeWidth="1dp"
-                        app:strokeColor="@color/gray_border" />
-                </LinearLayout>
-
-                <!-- Campos de tarjeta (visibles solo si se elige Tarjeta) -->
-                <LinearLayout
-                    android:id="@+id/cardFieldsContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Nombre del Titular"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="12dp">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/paymentCardholder"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="textPersonName" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Número de Tarjeta"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="12dp">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/paymentCardNumber"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:maxLength="16" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="6dp"
-                            android:hint="Vence (MM/AA)"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/paymentExpiry"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="date"
-                                android:maxLength="5" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="6dp"
-                            android:hint="CVV"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/paymentCvv"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="numberPassword"
-                                android:maxLength="3" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Info de pago contraentrega (visible solo si se elige Contraentrega) -->
-                <LinearLayout
-                    android:id="@+id/cashInfoContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="#FFF8E1"
-                    android:padding="14dp"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:src="@android:drawable/ic_dialog_info"
-                        app:tint="#F57C00"
-                        android:layout_marginEnd="10dp"
-                        android:contentDescription="Info" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Pagarás en efectivo al recibir tu pedido. Ten el monto exacto listo para el domiciliario."
-                        android:textColor="#E65100"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
-        <!-- CUPÓN DE DESCUENTO -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/couponCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
-            app:cardBackgroundColor="@color/white"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/placeOrderProgress"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🏷️ Cupón de Descuento"
-                    android:textColor="@color/gray_text_dark"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="12dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:hint="Código de cupón"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/couponCodeInput"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="textCapCharacters"
-                            android:maxLines="1" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnApplyCoupon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="52dp"
-                        android:text="Aplicar"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:backgroundTint="@color/yellow_secondary"
-                        android:textColor="@color/gray_text_dark"
-                        app:cornerRadius="10dp" />
-                </LinearLayout>
-
-                <!-- Estado del cupón -->
-                <TextView
-                    android:id="@+id/txtCouponStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <!-- Hint de cupones disponibles -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Prueba: BOTICARIA10 · SALUD20 · BIENVENIDA15 · AHORRO5"
-                    android:textColor="@color/gray_text_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
-        <!-- RESUMEN DE COMPRA Y BOTÓN DE ACCIÓN -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/summaryCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="1dp"
-            app:cardBackgroundColor="@color/white">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <!-- Subtotal -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="4dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Subtotal:"
-                        android:textColor="@color/gray_text_muted"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/txtCartSubtotal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="$ 0"
-                        android:textColor="@color/gray_text_dark"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <!-- Descuento por cupón -->
-                <LinearLayout
-                    android:id="@+id/discountRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="4dp"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Descuento cupón:"
-                        android:textColor="#2E7D32"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/txtDiscountAmount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="- $ 0"
-                        android:textColor="#2E7D32"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Costo de domicilio -->
-                <LinearLayout
-                    android:id="@+id/shippingRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="4dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🛵 Domicilio:"
-                            android:textColor="@color/gray_text_muted"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/txtShippingBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="GRATIS"
-                            android:textColor="#2E7D32"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:background="@drawable/bg_badge_online"
-                            android:backgroundTint="#E8F5E9"
-                            android:paddingHorizontal="6dp"
-                            android:paddingVertical="2dp"
-                            android:layout_marginStart="6dp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/txtShippingCost"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="$ 5.000"
-                        android:textColor="@color/gray_text_dark"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <!-- Separador -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/gray_border"
-                    android:layout_marginVertical="8dp" />
-
-                <!-- Total a pagar -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="16dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Total a Pagar:"
-                        android:textColor="@color/gray_text_dark"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtCartTotal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="$ 0"
-                        android:textColor="@color/red_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/btnCheckout"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:text="Realizar Pedido"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:backgroundTint="@color/red_primary"
-                    android:textColor="@color/white"
-                    app:cornerRadius="12dp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-
+                android:layout_gravity="center"
+                android:elevation="@dimen/space_xs"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="?attr/colorPrimary"
+                app:indicatorSize="@dimen/icon_lg"
+                app:trackThickness="@dimen/stroke_selected" />
+        </FrameLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
