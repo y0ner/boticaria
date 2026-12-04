@@ -11,11 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.Product;
 import dev.yoner.boticaria.databinding.ItemProductBinding;
+import dev.yoner.boticaria.domain.Money;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHolder> {
 
@@ -64,16 +63,12 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
 
         public void bind(Product product, OnProductClickListener listener) {
             binding.txtProductName.setText(product.getName());
-            binding.txtCategory.setText(product.getCategory());
-
-            // Formato de moneda COP
-            NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
-            format.setMaximumFractionDigits(0);
-            binding.txtProductPrice.setText(format.format(product.getPrice()));
+            binding.txtCategory.setText(formatCategory(product.getCategory()));
+            binding.txtProductPrice.setText(Money.format(product.getPrice()));
 
             // Asignar imagen
             Context context = binding.getRoot().getContext();
-            binding.imgProduct.setImageResource(getProductDrawable(context, product.getImageUrl()));
+            binding.imgProduct.setImageResource(getProductDrawable(context, product.getImageName()));
 
             // Mostrar badge si requiere receta médica
             if (product.isRequiresPrescription()) {
@@ -90,26 +85,18 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             });
         }
 
-        private int getProductDrawable(Context context, String imageName) {
-            if (imageName == null) return R.drawable.ic_medicine;
-            
-            // Buscar dinámicamente por nombre de recurso si existe en la carpeta drawable
-            int resId = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
-            if (resId != 0) {
-                return resId;
-            }
+        private static String formatCategory(String category) {
+            if (Product.CATEGORY_MEDICINES.equals(category)) return "Medicamentos";
+            if (Product.CATEGORY_PERSONAL_CARE.equals(category)) return "Cuidado personal";
+            if (Product.CATEGORY_BABY.equals(category)) return "Bebés";
+            if (Product.CATEGORY_WELLNESS.equals(category)) return "Bienestar";
+            return category != null ? category : "";
+        }
 
-            switch (imageName) {
-                case "ic_diapers":
-                case "ic_baby_milk":
-                    return R.drawable.ic_baby;
-                case "ic_toothpaste":
-                case "ic_shampoo":
-                case "ic_sunscreen":
-                    return R.drawable.ic_personal_care;
-                default:
-                    return R.drawable.ic_medicine;
-            }
+        private int getProductDrawable(Context context, String imageName) {
+            if (imageName == null || imageName.isEmpty()) return R.drawable.ic_medicine;
+            int resId = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
+            return resId != 0 ? resId : R.drawable.ic_medicine;
         }
     }
 }

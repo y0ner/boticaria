@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import dev.yoner.boticaria.data.model.User;
+import dev.yoner.boticaria.data.repository.Callback;
 import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
 import dev.yoner.boticaria.databinding.FragmentProfileBinding;
 import dev.yoner.boticaria.ui.auth.AuthActivity;
@@ -88,27 +89,27 @@ public class ProfileFragment extends Fragment {
                 return;
             }
 
-            // Actualizar datos del usuario actual
-            user.setName(name);
-            user.setPhone(phone);
-            user.setAddress(address);
-
             // Deshabilitar botón mientras guarda
             binding.btnSaveProfile.setEnabled(false);
             binding.btnSaveProfile.setText("Guardando...");
 
-            // Guardar en Room + Firestore
-            viewModel.updateUserProfile(user, savedToCloud -> {
-                if (getContext() == null) return;
-                requireActivity().runOnUiThread(() -> {
+            // Guardar localmente en Room
+            viewModel.updateUserProfile(name, phone, address, new Callback<User>() {
+                @Override
+                public void onSuccess(User updatedUser) {
+                    if (getContext() == null) return;
                     binding.btnSaveProfile.setEnabled(true);
                     binding.btnSaveProfile.setText("Guardar Cambios");
-                    if (savedToCloud) {
-                        Toast.makeText(getContext(), "✅ Perfil actualizado en la nube", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(getContext(), "✅ Guardado localmente (sin conexión)", Toast.LENGTH_SHORT).show();
-                    }
-                });
+                    Toast.makeText(getContext(), "Perfil actualizado", Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(int message) {
+                    if (getContext() == null) return;
+                    binding.btnSaveProfile.setEnabled(true);
+                    binding.btnSaveProfile.setText("Guardar Cambios");
+                    Toast.makeText(getContext(), getString(message), Toast.LENGTH_LONG).show();
+                }
             });
 
         });

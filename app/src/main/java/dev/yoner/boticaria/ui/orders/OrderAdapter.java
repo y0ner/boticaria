@@ -11,9 +11,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.Order;
 import dev.yoner.boticaria.databinding.ItemOrderBinding;
+import dev.yoner.boticaria.domain.Money;
+import dev.yoner.boticaria.domain.OrderStage;
+import dev.yoner.boticaria.domain.OrderStatusSimulator;
 
-import java.text.NumberFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -31,7 +35,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
     }
 
     public void setOrders(List<Order> orders) {
-        this.orders = orders;
+        this.orders = orders != null ? orders : new ArrayList<>();
         notifyDataSetChanged();
     }
 
@@ -64,49 +68,53 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
 
         public void bind(Order order, OnOrderClickListener listener) {
             binding.txtOrderNum.setText("Pedido #" + order.getId());
-            binding.txtOrderDate.setText(order.getCreatedAt());
+            String dateText = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+                    .format(new Date(order.getCreatedAt()));
+            binding.txtOrderDate.setText(dateText);
+            binding.txtOrderPrice.setText(Money.format(order.getTotal()));
 
-            // Formato de moneda
-            NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
-            format.setMaximumFractionDigits(0);
-            binding.txtOrderPrice.setText(format.format(order.getTotalPrice()));
+            // App 100 % local: sin indicador de sincronización remota
+            binding.imgOrderSync.setVisibility(View.GONE);
 
-            // Estado de sincronización
-            if (order.isSynced()) {
-                binding.imgOrderSync.setImageResource(android.R.drawable.stat_sys_upload);
-                binding.imgOrderSync.setImageTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-            } else {
-                binding.imgOrderSync.setImageResource(android.R.drawable.ic_menu_recent_history);
-                binding.imgOrderSync.setImageTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FF9800")));
-            }
-
-            // Estado del pedido
-            binding.txtOrderStatus.setText(order.getStatus());
-            switch (order.getStatus()) {
-                case "Pendiente":
+            OrderStage stage = OrderStatusSimulator.stageAt(order.getCreatedAt(), System.currentTimeMillis());
+            binding.txtOrderStatus.setText(stageLabel(stage));
+            switch (stage) {
+                case RECEIVED:
                     binding.txtOrderStatus.setTextColor(Color.parseColor("#FF9800"));
                     binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_offline);
                     binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
                     break;
-                case "Preparando":
-                case "En camino":
+                case PREPARED:
+                case ON_THE_WAY:
                     binding.txtOrderStatus.setTextColor(Color.parseColor("#F57C00"));
                     binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_offline);
                     binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FFFDE7")));
                     break;
-                case "Entregado":
+                case DELIVERED:
                     binding.txtOrderStatus.setTextColor(Color.parseColor("#2E7D32"));
                     binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_online);
                     binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
                     break;
             }
 
-            // Click para cargar en la sección de rastreo superior
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onOrderClick(order);
                 }
             });
+        }
+
+        private static String stageLabel(OrderStage stage) {
+            switch (stage) {
+                case PREPARED:
+                    return "Preparando";
+                case ON_THE_WAY:
+                    return "En camino";
+                case DELIVERED:
+                    return "Entregado";
+                default:
+                    return "Recibido";
+            }
         }
     }
 }
