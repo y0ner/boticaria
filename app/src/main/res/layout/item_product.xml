@@ -37,6 +37,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
                 android:layout_margin="@dimen/space_sm"
+                android:importantForAccessibility="no"
                 android:text="@string/catalog_badge_rx_short"
                 android:visibility="gone"
                 tools:visibility="visible" />
@@ -48,6 +49,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
             android:ellipsize="end"
+            android:importantForAccessibility="no"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Boticaria.Caption"
             tools:text="Medicamentos" />
@@ -58,6 +60,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:ellipsize="end"
+            android:importantForAccessibility="no"
             android:maxLines="2"
             android:minLines="2"
             android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
@@ -76,6 +79,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Boticaria.Price"
                 tools:text="$ 3.200" />

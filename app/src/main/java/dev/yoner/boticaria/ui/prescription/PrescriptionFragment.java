@@ -241,6 +241,7 @@ public class PrescriptionFragment extends Fragment {
         dismissConsentDialogForViewDestroy();
         DialogPrescriptionConsentBinding db =
                 DialogPrescriptionConsentBinding.inflate(getLayoutInflater());
+        ViewCompat.setAccessibilityHeading(db.txtConsentTitle, true);
 
         if (pending.getPreview() != null && !pending.getPreview().isRecycled()) {
             db.imgConsentPreview.setImageBitmap(pending.getPreview());
@@ -323,6 +324,7 @@ public class PrescriptionFragment extends Fragment {
         dismissDetailDialogForViewDestroy();
         DialogPrescriptionDetailBinding db =
                 DialogPrescriptionDetailBinding.inflate(getLayoutInflater());
+        ViewCompat.setAccessibilityHeading(db.txtDetailTitle, true);
         bindDetailContent(db, item);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())

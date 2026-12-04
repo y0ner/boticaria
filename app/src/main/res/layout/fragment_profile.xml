@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -45,7 +44,9 @@
             android:focusable="true"
             android:gravity="center_horizontal"
             android:importantForAccessibility="yes"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
             <TextView
                 android:id="@+id/txtProfileNameHeader"
@@ -87,8 +88,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_md"
+                    android:accessibilityHeading="true"
                     android:text="@string/profile_section_info"
-                    android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+                    android:textAppearance="@style/TextAppearance.Boticaria.Headline"
+                    tools:targetApi="p" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilProfileName"
@@ -180,7 +183,9 @@
                     android:paddingStart="@dimen/space_lg"
                     android:paddingTop="@dimen/space_lg"
                     android:paddingEnd="@dimen/space_lg"
-                    android:paddingBottom="@dimen/space_lg">
+                    android:paddingBottom="@dimen/space_lg"
+                    android:screenReaderFocusable="true"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="@dimen/icon_lg"
@@ -234,7 +239,9 @@
                     android:paddingStart="@dimen/space_lg"
                     android:paddingTop="@dimen/space_lg"
                     android:paddingEnd="@dimen/space_lg"
-                    android:paddingBottom="@dimen/space_lg">
+                    android:paddingBottom="@dimen/space_lg"
+                    android:screenReaderFocusable="true"
+                    tools:targetApi="p">
 
                     <ImageView
                         android:layout_width="@dimen/icon_lg"

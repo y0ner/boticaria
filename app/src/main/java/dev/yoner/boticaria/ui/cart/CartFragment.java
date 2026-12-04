@@ -254,7 +254,9 @@ public class CartFragment extends Fragment {
         viewModel.placingOrder().observe(getViewLifecycleOwner(), isLoading -> {
             boolean loading = Boolean.TRUE.equals(isLoading);
             binding.btnPlaceOrder.setEnabled(!loading);
-            binding.btnPlaceOrder.setText(loading ? "" : getString(R.string.cart_place_order));
+            binding.btnPlaceOrder.setText(loading ? null : getString(R.string.cart_place_order));
+            binding.btnPlaceOrder.setContentDescription(
+                    loading ? getString(R.string.cart_placing_order) : null);
             binding.placeOrderProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
         });
 
@@ -265,7 +267,8 @@ public class CartFragment extends Fragment {
             }
             View host = requireActivity().findViewById(R.id.fragmentContainer);
             if (host != null) {
-                showAnchoredSnackbar(host, getString(R.string.cart_order_placed, orderId));
+                showAnchoredSnackbar(host, getResources().getQuantityString(
+                        R.plurals.cart_order_placed, orderId.intValue(), orderId));
             }
             navigateToTab(R.id.navigation_orders);
         });

@@ -38,8 +38,11 @@
             android:layout_marginStart="@dimen/space_md"
             android:layout_marginEnd="@dimen/space_xs"
             android:layout_weight="1"
+            android:focusable="true"
             android:importantForAccessibility="yes"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
             <TextView
                 android:id="@+id/txtCartItemName"
@@ -99,6 +102,7 @@
                 style="@style/Widget.Boticaria.IconButton.Tonal"
                 android:layout_width="@dimen/touch_target"
                 android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/cart_decrease_quantity_default"
                 app:icon="@drawable/ic_remove" />
 
             <TextView
@@ -116,6 +120,7 @@
                 style="@style/Widget.Boticaria.IconButton.Tonal"
                 android:layout_width="@dimen/touch_target"
                 android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/cart_increase_quantity_default"
                 app:icon="@drawable/ic_add" />
         </LinearLayout>
     </LinearLayout>

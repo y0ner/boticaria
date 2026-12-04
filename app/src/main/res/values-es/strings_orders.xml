@@ -11,6 +11,7 @@
 
     <plurals name="order_eta_minutes">
         <item quantity="one">Llega en aproximadamente %1$d minuto</item>
+        <item quantity="many">Llega en unos %1$d minutos</item>
         <item quantity="other">Llega en unos %1$d minutos</item>
     </plurals>
 
@@ -20,6 +21,7 @@
     <string name="order_driver_info_format">%1$s · %2$s</string>
     <string name="order_vehicle_motorcycle">Moto</string>
     <string name="order_vehicle_bicycle">Bicicleta</string>
+    <string name="order_call_driver_default">Llamar al domiciliario</string>
     <string name="order_call_driver_cd">Llamar a %1$s</string>
     <string name="order_no_dialer">No hay una app de teléfono disponible.</string>
 
