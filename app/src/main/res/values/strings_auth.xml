@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_tagline">Your neighborhood drugstore, on your phone</string>
+    <string name="auth_title_login">Sign in</string>
+    <string name="auth_title_register">Create account</string>
+    <string name="auth_hint_name">Full name</string>
+    <string name="auth_hint_email">Email</string>
+    <string name="auth_hint_phone">Phone</string>
+    <string name="auth_hint_address">Delivery address</string>
+    <string name="auth_hint_password">Password</string>
+    <string name="auth_password_helper">Minimum 8 characters</string>
+    <string name="auth_action_login">Sign in</string>
+    <string name="auth_action_register">Create account</string>
+    <string name="auth_action_demo">Sign in with demo account</string>
+    <string name="auth_switch_to_register">Don\'t have an account? Sign up</string>
+    <string name="auth_switch_to_login">Already have an account? Sign in</string>
+    <string name="auth_demo_notice">Demo app: orders are not sent to any real drugstore.</string>
+    <string name="auth_loading">Loading…</string>
+</resources>

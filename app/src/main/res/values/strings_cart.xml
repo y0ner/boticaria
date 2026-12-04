@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cart_title">My cart</string>
+    <plurals name="cart_product_count">
+        <item quantity="one">%1$d product</item>
+        <item quantity="other">%1$d products</item>
+    </plurals>
+
+    <string name="cart_unit_price">%1$s each</string>
+    <string name="cart_rx_badge">Rx</string>
+    <string name="cart_decrease_quantity">Remove one %1$s</string>
+    <string name="cart_increase_quantity">Add one %1$s</string>
+    <string name="cart_line_cd">%1$s, %2$d at %3$s, total %4$s</string>
+
+    <string name="cart_rx_required_title">Your order requires a prescription</string>
+    <string name="cart_rx_select_label">Medical prescription</string>
+    <string name="cart_rx_item_format">%1$s · %2$s</string>
+    <string name="cart_rx_empty">You have no available prescriptions</string>
+    <string name="cart_rx_upload_action">Upload prescription</string>
+
+    <string name="cart_drivers_title">Choose your delivery driver</string>
+    <string name="cart_drivers_subtitle">All are available now</string>
+    <string name="cart_vehicle_motorcycle">Motorcycle</string>
+    <string name="cart_vehicle_bicycle">Bicycle</string>
+    <string name="cart_driver_card_cd">%1$s, rating %2$s, %3$s</string>
+    <string name="cart_driver_card_selected_cd">%1$s, rating %2$s, %3$s, selected</string>
+
+    <string name="cart_payment_title">Payment method</string>
+    <string name="cart_payment_cash">Cash</string>
+    <string name="cart_payment_card_terminal">Card terminal</string>
+    <string name="cart_payment_note">Pay on delivery. We never ask for card details.</string>
+
+    <string name="cart_coupon_title">Discount coupon</string>
+    <string name="cart_coupon_hint">Code</string>
+    <string name="cart_coupon_apply">Apply</string>
+    <string name="cart_coupon_remove">Remove</string>
+    <string name="cart_coupon_applied">%1$d %% discount applied</string>
+    <string name="cart_coupon_invalid">This coupon does not exist</string>
+
+    <string name="cart_address_hint">Delivery address</string>
+
+    <string name="cart_summary_subtotal">Subtotal</string>
+    <string name="cart_summary_shipping">Delivery</string>
+    <string name="cart_shipping_free">Free</string>
+    <string name="cart_free_shipping_hint">Free delivery from 3 products</string>
+    <string name="cart_discount_label">Discount (%1$s)</string>
+
+    <string name="cart_total_label">Total to pay</string>
+    <string name="cart_place_order">Place order</string>
+    <string name="cart_order_placed">Order #%1$d received</string>
+
+    <string name="cart_empty_title">Your cart is empty</string>
+    <string name="cart_empty_subtitle">Add products from the catalog</string>
+    <string name="cart_empty_action">View catalog</string>
+</resources>
