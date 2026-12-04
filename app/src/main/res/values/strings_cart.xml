@@ -7,6 +7,7 @@
     </plurals>
 
     <string name="cart_unit_price">%1$s each</string>
+    <string name="cart_rx_badge">Rx</string>
     <string name="cart_decrease_quantity">Remove one %1$s</string>
     <string name="cart_increase_quantity">Add one %1$s</string>
     <string name="cart_line_cd">%1$s, %2$d at %3$s, total %4$s</string>

@@ -7,6 +7,7 @@
     </plurals>
 
     <string name="cart_unit_price">%1$s c/u</string>
+    <string name="cart_rx_badge">Fórmula</string>
     <string name="cart_decrease_quantity">Quitar uno de %1$s</string>
     <string name="cart_increase_quantity">Agregar uno de %1$s</string>
     <string name="cart_line_cd">%1$s, %2$d a %3$s, total %4$s</string>
