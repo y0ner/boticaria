@@ -1,5 +1,8 @@
 package dev.yoner.boticaria.ui.prescription;
 
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.view.LayoutInflater;
@@ -12,9 +15,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.Prescription;
 import dev.yoner.boticaria.databinding.ItemPrescriptionBinding;
+import dev.yoner.boticaria.domain.PrescriptionState;
 
+import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapter.ViewHolder> {
 
@@ -30,7 +38,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     }
 
     public void setPrescriptions(List<Prescription> prescriptions) {
-        this.prescriptions = prescriptions;
+        this.prescriptions = prescriptions != null ? prescriptions : new ArrayList<>();
         notifyDataSetChanged();
     }
 
@@ -62,28 +70,47 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
         }
 
         public void bind(Prescription p, OnPrescriptionClickListener listener) {
-            binding.txtPrescriptionDate.setText(p.getUploadDate());
+            String dateText = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                    .format(new Date(p.getCreatedAt()));
+            binding.txtPrescriptionDate.setText(dateText);
             binding.txtPrescriptionNotes.setText(
                     p.getNotes() != null && !p.getNotes().isEmpty() ? p.getNotes() : "Sin notas adicionales"
             );
-            binding.txtPrescriptionId.setText("Receta #" + p.getId());
+            binding.txtPrescriptionId.setText(
+                    p.getTitle() != null && !p.getTitle().isEmpty() ? p.getTitle() : ("Receta #" + p.getId())
+            );
 
-            // Cargar imagen real si la URL/path es un Uri válido
-            String imageUrl = p.getImageUrl();
+            Context context = binding.getRoot().getContext();
+            String imagePath = p.getImagePath();
             boolean imageLoaded = false;
-            if (imageUrl != null && !imageUrl.isEmpty()
-                    && !imageUrl.startsWith("camera_")
-                    && !imageUrl.startsWith("gallery_")) {
+            if (imagePath != null && imagePath.startsWith("drawable:")) {
+                String drawableName = imagePath.substring("drawable:".length());
+                int resId = context.getResources().getIdentifier(drawableName, "drawable", context.getPackageName());
+                if (resId != 0) {
+                    binding.imgPrescriptionThumb.setImageResource(resId);
+                    binding.imgPrescriptionFallback.setVisibility(View.GONE);
+                    imageLoaded = true;
+                }
+            } else if (imagePath != null && imagePath.startsWith("/")) {
+                File file = new File(imagePath);
+                if (file.exists()) {
+                    Bitmap bmp = BitmapFactory.decodeFile(imagePath);
+                    if (bmp != null) {
+                        binding.imgPrescriptionThumb.setImageBitmap(bmp);
+                        binding.imgPrescriptionFallback.setVisibility(View.GONE);
+                        imageLoaded = true;
+                    }
+                }
+            } else if (imagePath != null && !imagePath.isEmpty()) {
                 try {
-                    Uri uri = Uri.parse(imageUrl);
+                    Uri uri = Uri.parse(imagePath);
                     binding.imgPrescriptionThumb.setImageURI(uri);
-                    // Verificar si la imagen se cargó correctamente
                     if (binding.imgPrescriptionThumb.getDrawable() != null) {
                         binding.imgPrescriptionFallback.setVisibility(View.GONE);
                         imageLoaded = true;
                     }
-                } catch (Exception e) {
-                    // Si falla, mostrar fallback
+                } catch (Exception ignored) {
+                    imageLoaded = false;
                 }
             }
 
@@ -92,26 +119,21 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
                 binding.imgPrescriptionFallback.setVisibility(View.VISIBLE);
             }
 
-            // Badge de estado
-            binding.txtPrescriptionStatus.setText(p.getStatus());
-            if ("Aprobada".equalsIgnoreCase(p.getStatus())) {
+            PrescriptionState state = PrescriptionState.of(p.getOrderId(), null);
+            if (state == PrescriptionState.AVAILABLE) {
+                binding.txtPrescriptionStatus.setText("Disponible");
                 binding.txtPrescriptionStatus.setBackgroundResource(R.drawable.bg_badge_online);
                 binding.txtPrescriptionStatus.setTextColor(Color.parseColor("#388E3C"));
                 binding.txtPrescriptionStatus.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
-            } else if ("Pendiente".equalsIgnoreCase(p.getStatus()) || "Subida".equalsIgnoreCase(p.getStatus())) {
+                        android.content.res.ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
+            } else {
+                binding.txtPrescriptionStatus.setText("Adjunta #" + p.getOrderId());
                 binding.txtPrescriptionStatus.setBackgroundResource(R.drawable.bg_badge_offline);
                 binding.txtPrescriptionStatus.setTextColor(Color.parseColor("#F57C00"));
                 binding.txtPrescriptionStatus.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
-            } else {
-                binding.txtPrescriptionStatus.setBackgroundResource(R.drawable.bg_badge_offline);
-                binding.txtPrescriptionStatus.setTextColor(Color.parseColor("#D32F2F"));
-                binding.txtPrescriptionStatus.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
+                        android.content.res.ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
             }
 
-            // Click para asociar a la compra
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onSelectPrescription(p);

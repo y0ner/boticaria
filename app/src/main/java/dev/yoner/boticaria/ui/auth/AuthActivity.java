@@ -11,7 +11,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import dev.yoner.boticaria.MainActivity;
 import dev.yoner.boticaria.data.model.User;
-import dev.yoner.boticaria.data.repository.BoticariaRepository;
+import dev.yoner.boticaria.data.repository.Callback;
 import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
 import dev.yoner.boticaria.databinding.ActivityAuthBinding;
 
@@ -66,7 +66,7 @@ public class AuthActivity extends AppCompatActivity {
         }
 
         binding.btnLogin.setEnabled(false);
-        viewModel.login(email, password, new BoticariaRepository.AuthCallback() {
+        viewModel.login(email, password, new Callback<User>() {
             @Override
             public void onSuccess(User user) {
                 runOnUiThread(() -> {
@@ -76,10 +76,10 @@ public class AuthActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onError(String message) {
+            public void onError(int message) {
                 runOnUiThread(() -> {
                     binding.btnLogin.setEnabled(true);
-                    Toast.makeText(AuthActivity.this, message, Toast.LENGTH_LONG).show();
+                    Toast.makeText(AuthActivity.this, getString(message), Toast.LENGTH_LONG).show();
                 });
             }
         });
@@ -87,7 +87,7 @@ public class AuthActivity extends AppCompatActivity {
 
     private void handleRegister() {
         String name = binding.registerName.getText().toString().trim();
-        String email = binding.registerEmail.getText().toString().trim().toLowerCase();
+        String email = binding.registerEmail.getText().toString().trim();
         String phone = binding.registerPhone.getText().toString().trim();
         String address = binding.registerAddress.getText().toString().trim();
         String password = binding.registerPassword.getText().toString().trim();
@@ -108,13 +108,13 @@ public class AuthActivity extends AppCompatActivity {
             binding.registerAddress.setError("La dirección de entrega es requerida");
             return;
         }
-        if (TextUtils.isEmpty(password) || password.length() < 4) {
-            binding.registerPassword.setError("Contraseña requiere mínimo 4 caracteres");
+        if (TextUtils.isEmpty(password) || password.length() < 8) {
+            binding.registerPassword.setError("Contraseña requiere mínimo 8 caracteres");
             return;
         }
 
         binding.btnRegister.setEnabled(false);
-        viewModel.register(name, email, password, phone, address, new BoticariaRepository.AuthCallback() {
+        viewModel.register(name, email, password, phone, address, new Callback<User>() {
             @Override
             public void onSuccess(User user) {
                 runOnUiThread(() -> {
@@ -124,10 +124,10 @@ public class AuthActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onError(String message) {
+            public void onError(int message) {
                 runOnUiThread(() -> {
                     binding.btnRegister.setEnabled(true);
-                    Toast.makeText(AuthActivity.this, message, Toast.LENGTH_LONG).show();
+                    Toast.makeText(AuthActivity.this, getString(message), Toast.LENGTH_LONG).show();
                 });
             }
         });

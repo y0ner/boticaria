@@ -68,12 +68,12 @@ public class DriverAdapter extends RecyclerView.Adapter<DriverAdapter.ViewHolder
 
         public void bind(DeliveryDriver driver, boolean isSelected, OnDriverClickListener listener) {
             binding.txtDriverName.setText(driver.getName());
-            binding.txtDriverRating.setText("⭐ " + driver.getRating());
-            binding.txtDriverStatus.setText(driver.getStatus());
+            binding.txtDriverRating.setText(String.format(java.util.Locale.getDefault(), "%.1f", driver.getRating()));
+            binding.txtDriverStatus.setText(driver.isAvailable() ? "Disponible" : "No disponible");
 
             // Asignar avatar dinámico
             android.content.Context context = binding.getRoot().getContext();
-            binding.imgDriverAvatar.setImageResource(getDriverDrawable(context, driver.getImageUrl()));
+            binding.imgDriverAvatar.setImageResource(getDriverDrawable(context, driver.getAvatarName()));
 
             // Resaltado visual si está seleccionado
             if (isSelected) {

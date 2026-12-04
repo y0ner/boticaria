@@ -1,5 +1,6 @@
 package dev.yoner.boticaria.ui.cart;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -7,39 +8,29 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import dev.yoner.boticaria.R;
-import dev.yoner.boticaria.data.model.Product;
 import dev.yoner.boticaria.databinding.ItemCartBinding;
+import dev.yoner.boticaria.domain.CartLine;
+import dev.yoner.boticaria.domain.Money;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.ViewHolder> {
 
-    private List<Product> products = new ArrayList<>();
-    private List<Integer> quantities = new ArrayList<>();
+    private List<CartLine> lines = new ArrayList<>();
     private final OnCartItemClickListener listener;
 
     public interface OnCartItemClickListener {
-        void onIncrease(Product product);
-        void onDecrease(Product product);
+        void onIncrease(CartLine line);
+        void onDecrease(CartLine line);
     }
 
     public CartItemAdapter(OnCartItemClickListener listener) {
         this.listener = listener;
     }
 
-    public void setCartData(Map<Product, Integer> cartMap) {
-        products.clear();
-        quantities.clear();
-        if (cartMap != null) {
-            for (Map.Entry<Product, Integer> entry : cartMap.entrySet()) {
-                products.add(entry.getKey());
-                quantities.add(entry.getValue());
-            }
-        }
+    public void setCartLines(List<CartLine> newLines) {
+        this.lines = newLines != null ? new ArrayList<>(newLines) : new ArrayList<>();
         notifyDataSetChanged();
     }
 
@@ -53,14 +44,12 @@ public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Product product = products.get(position);
-        int quantity = quantities.get(position);
-        holder.bind(product, quantity, listener);
+        holder.bind(lines.get(position), listener);
     }
 
     @Override
     public int getItemCount() {
-        return products.size();
+        return lines.size();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -71,48 +60,33 @@ public class CartItemAdapter extends RecyclerView.Adapter<CartItemAdapter.ViewHo
             this.binding = binding;
         }
 
-        public void bind(Product product, int quantity, OnCartItemClickListener listener) {
-            binding.txtCartItemName.setText(product.getName());
+        public void bind(CartLine line, OnCartItemClickListener listener) {
+            binding.txtCartItemName.setText(line.name());
+            binding.txtCartItemPrice.setText(Money.format(line.lineTotal()));
+            binding.txtQuantity.setText(String.valueOf(line.quantity()));
 
-            // Formato de moneda
-            NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
-            format.setMaximumFractionDigits(0);
-            binding.txtCartItemPrice.setText(format.format(product.getPrice() * quantity));
+            Context context = binding.getRoot().getContext();
+            binding.imgCartItem.setImageResource(getProductDrawable(context, line.imageName()));
 
-            binding.txtQuantity.setText(String.valueOf(quantity));
-            android.content.Context context = binding.getRoot().getContext();
-            binding.imgCartItem.setImageResource(getProductDrawable(context, product.getImageUrl()));
-
-            // Callbacks
             binding.btnIncrease.setOnClickListener(v -> {
-                if (listener != null) listener.onIncrease(product);
+                if (listener != null) {
+                    listener.onIncrease(line);
+                }
             });
 
             binding.btnDecrease.setOnClickListener(v -> {
-                if (listener != null) listener.onDecrease(product);
+                if (listener != null) {
+                    listener.onDecrease(line);
+                }
             });
         }
 
-        private int getProductDrawable(android.content.Context context, String imageName) {
-            if (imageName == null) return R.drawable.ic_medicine;
-            
-            // Buscar dinámicamente por nombre de recurso si existe en la carpeta drawable
+        private int getProductDrawable(Context context, String imageName) {
+            if (imageName == null || imageName.isEmpty()) {
+                return R.drawable.ic_medicine;
+            }
             int resId = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
-            if (resId != 0) {
-                return resId;
-            }
-
-            switch (imageName) {
-                case "ic_diapers":
-                case "ic_baby_milk":
-                    return R.drawable.ic_baby;
-                case "ic_toothpaste":
-                case "ic_shampoo":
-                case "ic_sunscreen":
-                    return R.drawable.ic_personal_care;
-                default:
-                    return R.drawable.ic_medicine;
-            }
+            return resId != 0 ? resId : R.drawable.ic_medicine;
         }
     }
 }

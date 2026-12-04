@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import dev.yoner.boticaria.R;
+import dev.yoner.boticaria.data.model.Product;
 import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
 import dev.yoner.boticaria.databinding.FragmentCatalogBinding;
 
@@ -72,21 +73,21 @@ public class CatalogFragment extends Fragment {
     private void setupCategoryChips() {
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
-                viewModel.setCategoryFilter("Todos");
+                viewModel.setCategoryFilter(BoticariaViewModel.CATEGORY_ALL);
                 return;
             }
 
             int id = checkedIds.get(0);
             if (id == R.id.chipAll) {
-                viewModel.setCategoryFilter("Todos");
+                viewModel.setCategoryFilter(BoticariaViewModel.CATEGORY_ALL);
             } else if (id == R.id.chipMedicamentos) {
-                viewModel.setCategoryFilter("Medicamentos");
+                viewModel.setCategoryFilter(Product.CATEGORY_MEDICINES);
             } else if (id == R.id.chipPersonal) {
-                viewModel.setCategoryFilter("Cuidado Personal");
+                viewModel.setCategoryFilter(Product.CATEGORY_PERSONAL_CARE);
             } else if (id == R.id.chipBaby) {
-                viewModel.setCategoryFilter("Bebés");
+                viewModel.setCategoryFilter(Product.CATEGORY_BABY);
             } else if (id == R.id.chipBienestar) {
-                viewModel.setCategoryFilter("Bienestar");
+                viewModel.setCategoryFilter(Product.CATEGORY_WELLNESS);
             }
         });
     }
