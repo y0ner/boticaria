@@ -28,19 +28,7 @@
     <color name="bt_error">#B3261E</color>
     <color name="bt_on_error">#FFFFFF</color>
 
-    <!-- Alias heredados: se borran en la oleada 3 -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Alias heredados aún usados por ic_driver e ic_medicine -->
     <color name="red_primary">@color/bt_primary</color>
-    <color name="gray_text_dark">@color/bt_on_surface</color>
-    <color name="gray_text_muted">@color/bt_on_surface_variant</color>
-    <color name="gray_border">@color/bt_outline</color>
-    <color name="gray_background">@color/bt_background</color>
-    <color name="red_light">@color/bt_primary_container</color>
     <color name="yellow_secondary">@color/bt_secondary_container</color>
-    <color name="yellow_light">@color/bt_secondary_container</color>
-    <color name="green_online">@color/bt_success</color>
-    <color name="green_online_dark">@color/bt_success</color>
-    <color name="red_offline">@color/bt_error</color>
-    <color name="orange_pending">@color/bt_on_secondary_container</color>
 </resources>
