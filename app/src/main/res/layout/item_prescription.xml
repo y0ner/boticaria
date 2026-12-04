@@ -55,6 +55,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:importantForAccessibility="no"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
                 tools:text="Medicina general" />
@@ -64,6 +65,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
+                android:importantForAccessibility="no"
                 android:textAppearance="@style/TextAppearance.Boticaria.Caption"
                 tools:text="28 nov 2026" />
 
@@ -73,6 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
+                android:importantForAccessibility="no"
                 tools:text="Disponible" />
         </LinearLayout>
 
