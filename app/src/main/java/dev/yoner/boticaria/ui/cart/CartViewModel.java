@@ -254,14 +254,21 @@ public class CartViewModel extends AndroidViewModel {
         CartSummary currentSummary = CartCalculator.summarize(lines, appliedCoupon.getValue());
         DeliveryDriver driver = selectedDriver.getValue();
         Long fallbackDriverId = selectedDriverId.getValue();
-        long driverId = driver != null
-                ? driver.getId()
-                : (fallbackDriverId != null ? fallbackDriverId : -1L);
+        long driverId;
+        if (driver != null) {
+            driverId = driver.getId();
+        } else if (fallbackDriverId != null) {
+            driverId = fallbackDriverId.longValue();
+        } else {
+            driverId = -1L;
+        }
 
         Long prescriptionId = null;
         if (currentSummary.requiresPrescription()) {
             Prescription chosen = selectedPrescription.getValue();
-            prescriptionId = chosen != null ? chosen.getId() : selectedPrescriptionId.getValue();
+            prescriptionId = chosen != null
+                    ? Long.valueOf(chosen.getId())
+                    : selectedPrescriptionId.getValue();
         }
 
         placingOrder.setValue(true);
