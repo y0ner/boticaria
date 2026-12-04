@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="orders_title">Seguimiento de pedidos</string>
+    <string name="orders_history_title">Historial</string>
+    <string name="order_number_format">Pedido #%1$d</string>
+
+    <string name="order_stage_received">Recibido</string>
+    <string name="order_stage_prepared">Preparado</string>
+    <string name="order_stage_on_the_way">En camino</string>
+    <string name="order_stage_delivered">Entregado</string>
+
+    <plurals name="order_eta_minutes">
+        <item quantity="one">Llega en aproximadamente %1$d minuto</item>
+        <item quantity="other">Llega en unos %1$d minutos</item>
+    </plurals>
+
+    <string name="order_steps_content_description">Paso %1$d de %2$d: %3$s</string>
+
+    <string name="order_your_driver">Tu domiciliario</string>
+    <string name="order_driver_info_format">%1$s · %2$s</string>
+    <string name="order_vehicle_motorcycle">Moto</string>
+    <string name="order_vehicle_bicycle">Bicicleta</string>
+    <string name="order_call_driver_cd">Llamar a %1$s</string>
+    <string name="order_no_dialer">No hay una app de teléfono disponible.</string>
+
+    <string name="order_row_content_description">Pedido #%1$d, %2$s, %3$s, %4$s</string>
+
+    <string name="orders_empty_title">Aún no tienes pedidos</string>
+    <string name="orders_empty_action">Ver catálogo</string>
+
+    <string name="order_detail_products">Productos</string>
+    <string name="order_detail_item_format">%1$d × %2$s</string>
+    <string name="order_detail_item_content_description">%1$d × %2$s, %3$s</string>
+    <string name="order_detail_subtotal">Subtotal</string>
+    <string name="order_detail_discount">Descuento</string>
+    <string name="order_detail_discount_coupon">Descuento (%1$s)</string>
+    <string name="order_detail_shipping">Domicilio</string>
+    <string name="order_detail_shipping_free">Gratis</string>
+    <string name="order_detail_total">Total</string>
+    <string name="order_detail_payment_label">Método de pago</string>
+    <string name="order_detail_payment_cash">Efectivo al recibir</string>
+    <string name="order_detail_payment_card_terminal">Datáfono al recibir</string>
+    <string name="order_detail_address_label">Dirección de entrega</string>
+    <string name="order_detail_driver_label">Domiciliario</string>
+    <string name="order_detail_prescription_label">Fórmula médica adjunta</string>
+    <string name="order_detail_close">Cerrar</string>
+</resources>
