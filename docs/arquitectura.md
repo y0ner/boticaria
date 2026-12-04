@@ -449,6 +449,82 @@ public final class BoticariaApp extends Application {
 `onCreate` solo aplica el tema; la base de datos y el repositorio se crean la
 primera vez que se piden (Robolectric arranca la app en cada prueba).
 
+## Interfaz
+
+### Navegación
+
+- `MainActivity` es el único contenedor de las pestañas: `R.id.fragmentContainer`
+  (`FragmentContainerView`) y `R.id.bottomNavigation` con 5 destinos en este
+  orden: `R.id.navigation_catalog`, `R.id.navigation_prescriptions`,
+  `R.id.navigation_cart`, `R.id.navigation_orders`, `R.id.navigation_profile`.
+  Sin sesión, abre `AuthActivity` y se cierra.
+- `AuthActivity` es la entrada sin sesión; al ingresar abre `MainActivity` y se
+  cierra. Cerrar sesión abre `AuthActivity` con
+  `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK`.
+- Las pantallas navegan a través de la actividad, nunca con transacciones propias:
+
+```java
+package dev.yoner.boticaria.ui;
+public interface MainNavigator {                 // lo implementa MainActivity
+    /** Selecciona la pestaña y vacía la pila de atrás. */
+    void showTab(@IdRes int tabId);
+    /** Apila ProductDetailFragment.newInstance(productId) con addToBackStack. */
+    void showProductDetail(long productId);
+}
+// En un fragmento: ((MainNavigator) requireActivity()).showTab(R.id.navigation_orders);
+
+package dev.yoner.boticaria.ui.catalog;
+public final class ProductDetailFragment extends Fragment {
+    public static ProductDetailFragment newInstance(long productId);
+}
+```
+
+### Ayudantes compartidos (`dev.yoner.boticaria.ui.common`)
+
+```java
+public final class Images {
+    /** Id del drawable para "img_prod_x" o "drawable:img_rx_demo_1"; 0 si no
+     *  existe o si es una ruta de archivo. */
+    public static @DrawableRes int drawableId(Context context, String nameOrPath);
+}
+
+public final class Dates {
+    /** Fecha corta en el idioma actual: «21 nov 2026» / «Nov 21, 2026»
+     *  (DateFormat.getDateInstance(DateFormat.MEDIUM, locale)). */
+    public static String shortDate(Context context, long millis);
+}
+
+public final class Event<T> {                  // evento de una sola vez en LiveData
+    public Event(T content);
+    /** El contenido la primera vez; null las siguientes. */
+    public T consume();
+    public T peek();
+}
+```
+
+### ViewModels
+
+- Uno por pantalla, `extends AndroidViewModel`; en el constructor toma
+  `BoticariaApp.from(application).repository()` y `.cart()`.
+- Alcance: `new ViewModelProvider(this)` (el fragmento), salvo
+  `CartViewModel`, que usa `requireActivity()` para no perder el domiciliario,
+  el pago y el cupón elegidos al cambiar de pestaña.
+- Exponen `LiveData` de estado y `LiveData<Event<…>>` para mensajes y
+  navegación; nunca guardan `Context` de una actividad ni vistas.
+- Combinan fuentes con `MediatorLiveData` o `Transformations`; nada de
+  `observeForever` sin quitar en `onCleared`.
+
+### Bordes de pantalla (edge-to-edge)
+
+- `MainActivity` llama `EdgeToEdge.enable(this)`, deja los íconos de la barra
+  de estado claros y pinta detrás de ella la vista `R.id.statusBarScrim`
+  (alto = inset superior; `?attr/colorPrimary` en claro y
+  `?android:attr/colorBackground` en oscuro). El contenedor queda debajo y la
+  barra inferior aplica su inset. Con el teclado abierto, el contenedor recibe
+  abajo el alto del teclado menos el de la barra inferior.
+- Los fragmentos no manejan insets.
+- `AuthActivity` maneja los suyos (barras del sistema y teclado).
+
 ## Recursos
 
 - **Textos:** inglés en `res/values/strings_<área>.xml` y español en

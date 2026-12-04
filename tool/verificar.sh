@@ -46,7 +46,10 @@ for f in "${ARCHIVOS[@]}"; do
       | sed "s|^|✗ $f: texto fijo en Java (usa R.string): |" && fallas=$((fallas + 1))
     grep -nE 'import (com\.google\.firebase|retrofit2|okhttp3|com\.google\.gson)' "$f" \
       | sed "s|^|✗ $f: dependencia de red prohibida: |" && fallas=$((fallas + 1))
-    grep -nE 'allowMainThreadQueries|Thread\.sleep|printStackTrace\(\)' "$f" \
+    # allowMainThreadQueries solo en BoticariaDatabase.inMemory (base de las pruebas).
+    patron='Thread\.sleep|printStackTrace\(\)'
+    [[ "$f" == */data/local/BoticariaDatabase.java ]] || patron="allowMainThreadQueries|$patron"
+    grep -nE "$patron" "$f" \
       | sed "s|^|✗ $f: prohibido en el código de la app: |" && fallas=$((fallas + 1))
   fi
 
