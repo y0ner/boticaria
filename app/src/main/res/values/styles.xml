@@ -341,14 +341,4 @@
         <item name="android:background">@drawable/bg_badge_rx</item>
         <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
     </style>
-
-    <style name="Widget.Boticaria.Badge.Warn" parent="Widget.Boticaria.Badge">
-        <item name="android:background">@drawable/bg_badge_warn</item>
-        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
-    </style>
-
-    <style name="Widget.Boticaria.Badge.Neutral" parent="Widget.Boticaria.Badge">
-        <item name="android:background">@drawable/bg_badge_neutral</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
 </resources>
