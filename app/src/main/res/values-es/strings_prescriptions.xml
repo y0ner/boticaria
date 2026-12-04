@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rx_title">Recetas médicas</string>
+    <string name="rx_subtitle">Sube la foto de tu fórmula. La necesitas para medicamentos con receta.</string>
+    <string name="rx_attach_heading">Adjuntar fórmula médica</string>
+    <string name="rx_pick_title">Toca para elegir una foto</string>
+    <string name="rx_pick_subtitle">JPG o PNG · se guarda solo en este celular</string>
+    <string name="rx_pick_zone_cd">Elegir foto de fórmula médica desde la galería</string>
+    <string name="rx_take_photo">Tomar foto</string>
+    <string name="rx_gallery">Galería</string>
+    <string name="rx_legal_notice">Antes de guardarla aceptas su uso para despachar tu pedido (Ley 1581 de 2012).</string>
+    <string name="rx_my_prescriptions">Mis recetas</string>
+
+    <string name="rx_state_available">Disponible</string>
+    <string name="rx_state_attached">Adjunta al pedido #%1$d</string>
+    <string name="rx_state_used">Usada</string>
+
+    <string name="rx_empty_title">Aún no tienes fórmulas</string>
+    <string name="rx_empty_subtitle">Toma una foto o elige una imagen de tu galería</string>
+
+    <string name="rx_importing">Procesando imagen…</string>
+    <string name="rx_saving">Guardando fórmula…</string>
+    <string name="rx_saved">Fórmula guardada</string>
+    <string name="rx_deleted">Fórmula eliminada</string>
+    <string name="rx_no_camera_app">No hay una app de cámara disponible</string>
+    <string name="rx_image_load_error">No se pudo cargar la imagen</string>
+
+    <string name="rx_consent_dialog_title">Guardar fórmula médica</string>
+    <string name="rx_preview_cd">Vista previa de la fórmula médica</string>
+    <string name="rx_field_title_hint">Título</string>
+    <string name="rx_field_title_helper">Ej.: Medicina general</string>
+    <string name="rx_field_notes_hint">Notas (opcional)</string>
+    <string name="rx_consent_checkbox">Acepto el uso de esta fórmula para despachar mis pedidos (Ley 1581 de 2012)</string>
+    <string name="rx_save">Guardar</string>
+    <string name="rx_cancel">Cancelar</string>
+
+    <string name="rx_detail_image_cd">Imagen de la fórmula médica</string>
+    <string name="rx_detail_notes_label">Notas</string>
+    <string name="rx_detail_no_notes">Sin notas adicionales</string>
+    <string name="rx_delete">Eliminar</string>
+    <string name="rx_close">Cerrar</string>
+    <string name="rx_delete_confirm_title">Eliminar fórmula</string>
+    <string name="rx_delete_confirm_message">¿Quieres eliminar «%1$s»? Esta acción no se puede deshacer.</string>
+
+    <string name="rx_item_cd">%1$s, %2$s, %3$s</string>
+</resources>
