@@ -29,6 +29,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import java.util.ArrayDeque;
+import java.util.Queue;
+
 /** Pruebas unitarias de {@link AuthViewModel} sobre Room en memoria y repositorio local. */
 @RunWith(RobolectricTestRunner.class)
 public class AuthViewModelTest {
@@ -159,24 +162,38 @@ public class AuthViewModelTest {
                 Integer.valueOf(R.string.error_required_fields),
                 LiveDataTestUtil.getOrAwaitValue(viewModel.nameError())
         );
+        viewModel.onNameChanged("Luis");
+        assertEquals(Integer.valueOf(0), LiveDataTestUtil.getOrAwaitValue(viewModel.nameError()));
+
+        viewModel.register("Luis", "   ", "clave1234", "3001112233", "Calle 1");
+        assertEquals(
+                Integer.valueOf(R.string.error_required_fields),
+                LiveDataTestUtil.getOrAwaitValue(viewModel.emailError())
+        );
 
         viewModel.register("Luis", "luis@correo.com", "clave1234", "   ", "Calle 1");
         assertEquals(
                 Integer.valueOf(R.string.error_required_fields),
                 LiveDataTestUtil.getOrAwaitValue(viewModel.phoneError())
         );
+        viewModel.onPhoneChanged("3001112233");
+        assertEquals(Integer.valueOf(0), LiveDataTestUtil.getOrAwaitValue(viewModel.phoneError()));
 
         viewModel.register("Luis", "luis@correo.com", "clave1234", "3001112233", "");
         assertEquals(
                 Integer.valueOf(R.string.error_required_fields),
                 LiveDataTestUtil.getOrAwaitValue(viewModel.addressError())
         );
+        viewModel.onAddressChanged("Calle 1");
+        assertEquals(Integer.valueOf(0), LiveDataTestUtil.getOrAwaitValue(viewModel.addressError()));
 
         viewModel.register("Luis", "luis@correo.com", "   ", "3001112233", "Calle 1");
         assertEquals(
                 Integer.valueOf(R.string.error_required_fields),
                 LiveDataTestUtil.getOrAwaitValue(viewModel.passwordError())
         );
+        viewModel.onPasswordChanged("clave1234");
+        assertEquals(Integer.valueOf(0), LiveDataTestUtil.getOrAwaitValue(viewModel.passwordError()));
     }
 
     @Test
@@ -199,5 +216,48 @@ public class AuthViewModelTest {
         // Al editar el texto del campo se borra su error.
         viewModel.onEmailChanged("luis@correo.com");
         assertEquals(Integer.valueOf(0), LiveDataTestUtil.getOrAwaitValue(viewModel.emailError()));
+    }
+
+    @Test
+    public void cargandoBloqueaAccionesHastaCompletar() {
+        Application application = ApplicationProvider.getApplicationContext();
+        Queue<Runnable> pendingIo = new ArrayDeque<>();
+        BoticariaRepository asyncRepo = new BoticariaRepository(
+                db,
+                new SessionStore(application),
+                new PasswordHasher(1000),
+                pendingIo::add,
+                Runnable::run,
+                () -> NOW
+        );
+        AuthViewModel asyncViewModel = new AuthViewModel(application, asyncRepo, new CartStore());
+
+        asyncViewModel.loginDemo();
+        assertTrue(LiveDataTestUtil.getOrAwaitValue(asyncViewModel.loading()));
+        assertEquals(1, pendingIo.size());
+
+        // Mientras está cargando, no encola acciones ni cambia el modo.
+        asyncViewModel.login(SeedData.DEMO_EMAIL, SeedData.DEMO_PASSWORD);
+        asyncViewModel.toggleMode();
+        assertEquals(1, pendingIo.size());
+        assertEquals(AuthViewModel.Mode.LOGIN, LiveDataTestUtil.getOrAwaitValue(asyncViewModel.mode()));
+
+        pendingIo.remove().run();
+        assertFalse(LiveDataTestUtil.getOrAwaitValue(asyncViewModel.loading()));
+        Event<Boolean> event = LiveDataTestUtil.getOrAwaitValue(asyncViewModel.enterEvent());
+        assertNotNull(event);
+        assertEquals(Boolean.TRUE, event.consume());
+    }
+
+    @Test
+    public void errorGenericoEmiteMensajeEnSnackbar() {
+        db.close();
+        viewModel.loginDemo();
+
+        assertFalse(LiveDataTestUtil.getOrAwaitValue(viewModel.loading()));
+        assertNull(viewModel.enterEvent().getValue());
+        Event<Integer> message = LiveDataTestUtil.getOrAwaitValue(viewModel.messageEvent());
+        assertNotNull(message);
+        assertEquals(Integer.valueOf(R.string.error_generic), message.consume());
     }
 }
