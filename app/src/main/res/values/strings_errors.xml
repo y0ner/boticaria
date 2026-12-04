@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_invalid_credentials">Incorrect email or password.</string>
+    <string name="error_email_taken">An account with this email already exists.</string>
+    <string name="error_invalid_email">Enter a valid email address.</string>
+    <string name="error_weak_password">Password must be at least 8 characters.</string>
+    <string name="error_required_fields">Fill in all required fields.</string>
+    <string name="error_no_session">Sign in to continue.</string>
+    <string name="error_cart_empty">Your cart is empty.</string>
+    <string name="error_driver_unavailable">Selected delivery driver is not available.</string>
+    <string name="error_invalid_payment">Select a valid payment method.</string>
+    <string name="error_address_required">Enter a delivery address.</string>
+    <string name="error_prescription_required">Attach an available prescription for this order.</string>
+    <string name="error_prescription_in_use">This prescription is already attached to an order.</string>
+</resources>
