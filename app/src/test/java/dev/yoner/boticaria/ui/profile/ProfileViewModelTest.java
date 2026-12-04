@@ -211,6 +211,49 @@ public class ProfileViewModelTest {
         assertFalse(Boolean.TRUE.equals(LiveDataTestUtil.getOrAwaitValue(viewModel.canSave())));
     }
 
+    @Test
+    public void guardarNombreYDireccionActualizaBaseYRecortaEspacios() {
+        viewModel.setName("  Ana María Gómez  ");
+        viewModel.setAddress("  Calle 45 # 10-20, piso 2  ");
+        assertTrue(Boolean.TRUE.equals(LiveDataTestUtil.getOrAwaitValue(viewModel.canSave())));
+
+        viewModel.save();
+
+        User persisted = db.userDao().findById(1L);
+        assertNotNull(persisted);
+        assertEquals("Ana María Gómez", persisted.getName());
+        assertEquals("Calle 45 # 10-20, piso 2", persisted.getAddress());
+        assertEquals(SeedData.DEMO_EMAIL, persisted.getEmail());
+
+        assertEquals("Ana María Gómez", LiveDataTestUtil.getOrAwaitValue(viewModel.name()));
+        assertEquals("Calle 45 # 10-20, piso 2", LiveDataTestUtil.getOrAwaitValue(viewModel.address()));
+        assertFalse(Boolean.TRUE.equals(LiveDataTestUtil.getOrAwaitValue(viewModel.hasChanges())));
+    }
+
+    @Test
+    public void setThemeModeLightYSystemActualizanValorYPreferencias() {
+        viewModel.setThemeMode(ThemePrefs.MODE_LIGHT);
+        assertEquals(Integer.valueOf(ThemePrefs.MODE_LIGHT), LiveDataTestUtil.getOrAwaitValue(viewModel.themeMode()));
+        assertEquals(ThemePrefs.MODE_LIGHT, themePrefs.mode());
+        assertEquals(AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.getDefaultNightMode());
+
+        viewModel.setThemeMode(ThemePrefs.MODE_SYSTEM);
+        assertEquals(Integer.valueOf(ThemePrefs.MODE_SYSTEM), LiveDataTestUtil.getOrAwaitValue(viewModel.themeMode()));
+        assertEquals(ThemePrefs.MODE_SYSTEM, themePrefs.mode());
+        assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.getDefaultNightMode());
+    }
+
+    @Test
+    public void guardarSinSesionEmiteErrorNoSession() {
+        viewModel.logout();
+        assertNull(LiveDataTestUtil.getOrAwaitValue(viewModel.currentUser()));
+
+        viewModel.save();
+        Event<Integer> message = LiveDataTestUtil.getOrAwaitValue(viewModel.messageEvent());
+        assertNotNull(message);
+        assertEquals(Integer.valueOf(R.string.error_no_session), message.consume());
+    }
+
     private static final class NoOpCallback<T> implements Callback<T> {
         @Override
         public void onSuccess(T value) {

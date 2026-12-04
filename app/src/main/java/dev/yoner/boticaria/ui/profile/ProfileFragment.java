@@ -1,5 +1,6 @@
 package dev.yoner.boticaria.ui.profile;
 
+import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -44,6 +45,7 @@ public class ProfileFragment extends Fragment {
     private FragmentProfileBinding binding;
     private ProfileViewModel viewModel;
     private boolean suppressTextWatchers;
+    private Dialog activeDialog;
 
     @Nullable
     @Override
@@ -198,7 +200,8 @@ public class ProfileFragment extends Fragment {
         Integer current = viewModel.themeMode().getValue();
         int currentMode = current != null ? current : ThemePrefs.MODE_SYSTEM;
         int checkedItem = indexOfThemeMode(currentMode);
-        new MaterialAlertDialogBuilder(requireContext())
+        dismissActiveDialog();
+        activeDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profile_theme_dialog_title)
                 .setSingleChoiceItems(options, checkedItem, (dialog, which) -> {
                     viewModel.setThemeMode(THEME_MODES[which]);
@@ -221,7 +224,8 @@ public class ProfileFragment extends Fragment {
         if (!isAdded()) {
             return;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        dismissActiveDialog();
+        activeDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profile_about)
                 .setMessage(R.string.profile_about_message)
                 .setNeutralButton(R.string.profile_view_code, (dialog, which) -> openRepositoryUrl())
@@ -233,7 +237,8 @@ public class ProfileFragment extends Fragment {
         if (!isAdded()) {
             return;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        dismissActiveDialog();
+        activeDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profile_logout_confirm_title)
                 .setMessage(R.string.profile_logout_confirm_message)
                 .setNegativeButton(R.string.profile_cancel, null)
@@ -242,6 +247,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void openRepositoryUrl() {
+        if (!isAdded()) {
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL));
         try {
             startActivity(intent);
@@ -251,13 +259,17 @@ public class ProfileFragment extends Fragment {
     }
 
     private void openAuthAndClearTask() {
+        if (!isAdded()) {
+            return;
+        }
         Intent intent = new Intent(requireContext(), AuthActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
+        requireActivity().finish();
     }
 
     private void showSnackbar(@StringRes int messageRes) {
-        if (binding == null) {
+        if (binding == null || !isAdded()) {
             return;
         }
         Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_SHORT);
@@ -266,6 +278,15 @@ public class ProfileFragment extends Fragment {
             snackbar.setAnchorView(bottomNav);
         }
         snackbar.show();
+    }
+
+    private void dismissActiveDialog() {
+        if (activeDialog != null) {
+            if (activeDialog.isShowing()) {
+                activeDialog.dismiss();
+            }
+            activeDialog = null;
+        }
     }
 
     @StringRes
@@ -294,6 +315,7 @@ public class ProfileFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        dismissActiveDialog();
         super.onDestroyView();
         binding = null;
     }
