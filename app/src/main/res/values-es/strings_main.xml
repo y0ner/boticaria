@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_catalog">Catálogo</string>
+    <string name="nav_prescriptions">Recetas</string>
+    <string name="nav_cart">Carrito</string>
+    <string name="nav_orders">Pedidos</string>
+    <string name="nav_profile">Perfil</string>
+
+    <plurals name="cart_badge_description">
+        <item quantity="one">%1$d producto en tu carrito</item>
+        <item quantity="other">%1$d productos en tu carrito</item>
+    </plurals>
+</resources>
