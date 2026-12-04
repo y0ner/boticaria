@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cabecera del catálogo -->
+    <string name="catalog_deliver_to">Deliver to</string>
+    <string name="catalog_address_cd">Deliver to %1$s. Change in profile</string>
+    <string name="catalog_address_placeholder">Add your address</string>
+    <string name="catalog_search_hint">Search medicines or products</string>
+    <string name="catalog_clear_search">Clear search</string>
+
+    <!-- Categorías -->
+    <string name="category_all">All</string>
+    <string name="category_medicines">Medicines</string>
+    <string name="category_personal_care">Personal care</string>
+    <string name="category_baby">Baby</string>
+    <string name="category_wellness">Wellness</string>
+    <string name="category_other">Other</string>
+
+    <!-- Tarjeta de producto y acciones -->
+    <string name="catalog_badge_rx_short">Rx</string>
+    <string name="catalog_add_to_cart_default">Add to cart</string>
+    <string name="catalog_add_to_cart_cd">Add %1$s to cart</string>
+    <string name="catalog_added_to_cart">%1$s added to cart</string>
+    <string name="catalog_view_cart">View cart</string>
+
+    <!-- Estado vacío -->
+    <string name="catalog_empty_search">We couldn\'t find products for "%1$s"</string>
+    <string name="catalog_empty_category">No products in this category</string>
+    <string name="catalog_clear_filters">Clear filters</string>
+
+    <!-- Detalle de producto -->
+    <string name="detail_back">Back</string>
+    <string name="detail_badge_otc">Over-the-counter</string>
+    <string name="detail_badge_rx">Prescription required</string>
+    <string name="detail_active_ingredient">Active ingredient</string>
+    <string name="detail_presentation">Presentation</string>
+    <string name="detail_category">Category</string>
+    <string name="detail_rx_notice">When ordering, attach your prescription from Prescriptions.</string>
+    <string name="detail_decrease_quantity">Decrease quantity</string>
+    <string name="detail_increase_quantity">Increase quantity</string>
+    <string name="detail_add_button">Add · %1$s</string>
+    <string name="detail_not_found">We couldn\'t find this product.</string>
+
+    <plurals name="detail_added_to_cart">
+        <item quantity="one">%1$d unit of %2$s added to cart</item>
+        <item quantity="other">%1$d units of %2$s added to cart</item>
+    </plurals>
+</resources>
