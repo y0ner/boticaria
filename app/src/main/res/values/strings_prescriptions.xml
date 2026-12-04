@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rx_title">Prescriptions</string>
+    <string name="rx_subtitle">Upload a photo of your prescription. You need it for prescription medicines.</string>
+    <string name="rx_attach_heading">Attach prescription</string>
+    <string name="rx_pick_title">Tap to choose a photo</string>
+    <string name="rx_pick_subtitle">JPG or PNG · saved only on this phone</string>
+    <string name="rx_pick_zone_cd">Choose a prescription photo from gallery</string>
+    <string name="rx_take_photo">Take photo</string>
+    <string name="rx_gallery">Gallery</string>
+    <string name="rx_legal_notice">Before saving, you agree to its use for fulfilling your order (Law 1581 of 2012).</string>
+    <string name="rx_my_prescriptions">My prescriptions</string>
+
+    <string name="rx_state_available">Available</string>
+    <string name="rx_state_attached">Attached to order #%1$d</string>
+    <string name="rx_state_used">Used</string>
+
+    <string name="rx_empty_title">No prescriptions yet</string>
+    <string name="rx_empty_subtitle">Take a photo or choose an image from your gallery</string>
+
+    <string name="rx_importing">Processing image…</string>
+    <string name="rx_saving">Saving prescription…</string>
+    <string name="rx_saved">Prescription saved</string>
+    <string name="rx_deleted">Prescription deleted</string>
+    <string name="rx_no_camera_app">No camera app available</string>
+    <string name="rx_image_load_error">Could not load the image</string>
+
+    <string name="rx_consent_dialog_title">Save prescription</string>
+    <string name="rx_preview_cd">Prescription photo preview</string>
+    <string name="rx_field_title_hint">Title</string>
+    <string name="rx_field_title_helper">E.g.: General medicine</string>
+    <string name="rx_field_notes_hint">Notes (optional)</string>
+    <string name="rx_consent_checkbox">I agree to the use of this prescription to fulfill my orders (Law 1581 of 2012)</string>
+    <string name="rx_save">Save</string>
+    <string name="rx_cancel">Cancel</string>
+
+    <string name="rx_detail_image_cd">Prescription image</string>
+    <string name="rx_detail_notes_label">Notes</string>
+    <string name="rx_detail_no_notes">No additional notes</string>
+    <string name="rx_delete">Delete</string>
+    <string name="rx_close">Close</string>
+    <string name="rx_delete_confirm_title">Delete prescription</string>
+    <string name="rx_delete_confirm_message">Do you want to delete \"%1$s\"? This action cannot be undone.</string>
+
+    <string name="rx_item_cd">%1$s, %2$s, %3$s</string>
+</resources>
