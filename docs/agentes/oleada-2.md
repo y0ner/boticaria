@@ -58,6 +58,20 @@ BT-12, además de `AGENTS.md`.
 - **Estados de la pantalla:** cada lista tiene estado vacío con ícono, texto y
   acción, tal como dice tu brief.
 
+## Trampas conocidas (aprendidas en la oleada 1)
+
+- **Clases R no transitivas (AGP 9):** `R` de la app solo tiene lo declarado
+  en este módulo. Los atributos y estilos de Material o AppCompat van con su
+  paquete: `com.google.android.material.R.attr.colorPrimary`,
+  `androidx.appcompat.R.attr.colorPrimary`,
+  `com.google.android.material.R.style.…`. En XML, `?attr/colorPrimary`
+  funciona igual.
+- **Vectores con `?attr/colorControlNormal`** necesitan un contexto con el
+  tema (`ContextThemeWrapper(context, R.style.Theme_Boticaria)`) para
+  inflarse en Robolectric.
+- `Widget.Material3.Button` trae `maxWidth` de 320 dp y forma de píldora: usa
+  los estilos `Widget.Boticaria.*`, que ya lo corrigen.
+
 ## Pruebas
 
 Una clase de prueba por ViewModel en
