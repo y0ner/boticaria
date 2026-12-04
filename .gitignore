@@ -1,0 +1,32 @@
+# Gradle y Android Studio
+.gradle/
+build/
+*/build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Compilados
+*.apk
+*.aab
+*.ap_
+
+# Firma (la clave vive en ~/.android-keys, nunca en el repo)
+key.properties
+*.jks
+*.keystore
+
+# Configuración de servicios en la nube (la app no usa ninguno)
+google-services.json
+
+# Web en Vercel
+.vercel/
+.env*
+
+# Sistema
+.DS_Store
+Thumbs.db

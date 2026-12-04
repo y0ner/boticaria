@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/gray_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Encabezado -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Recetas Médicas"
+            android:textColor="@color/gray_text_dark"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Carga la foto de tu fórmula médica desde la galería. Es obligatoria para medicamentos de control especial."
+            android:textColor="@color/gray_text_muted"
+            android:textSize="13sp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- CARD PRINCIPAL DE CARGA -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/uploadCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@color/white"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📎 Adjuntar Fórmula Médica"
+                    android:textColor="@color/gray_text_dark"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="14dp" />
+
+                <!-- ÁREA DE PREVISUALIZACIÓN (toca para abrir galería) -->
+                <FrameLayout
+                    android:id="@+id/imageContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:background="#F5F5F5"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <!-- Imagen seleccionada -->
+                    <ImageView
+                        android:id="@+id/imgPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        android:contentDescription="Vista previa de la fórmula médica" />
+
+                    <!-- Placeholder cuando no hay imagen -->
+                    <LinearLayout
+                        android:id="@+id/placeholderContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:orientation="vertical"
+                        android:gravity="center">
+
+                        <ImageView
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:src="@android:drawable/ic_menu_gallery"
+                            app:tint="@color/gray_text_muted"
+                            android:contentDescription="Galería"
+                            android:layout_marginBottom="8dp" />
+
+                        <TextView
+                            android:id="@+id/txtPlaceholderImage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Toca para seleccionar desde la Galería"
+                            android:textColor="@color/gray_text_muted"
+                            android:textSize="13sp"
+                            android:gravity="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="JPG, PNG — máx. 10 MB"
+                            android:textColor="@color/gray_border"
+                            android:textSize="11sp"
+                            android:gravity="center"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <!-- Badge de imagen cargada -->
+                    <LinearLayout
+                        android:id="@+id/imgLoadedBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="#CC000000"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="6dp"
+                        android:layout_margin="8dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:src="@android:drawable/ic_menu_gallery"
+                            app:tint="#FFFFFF"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="Imagen" />
+
+                        <TextView
+                            android:id="@+id/txtImageFileName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="formula_medica.jpg"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:maxLength="25"
+                            android:ellipsize="end"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- Botón galería -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSimulateGallery"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="📂  Abrir Galería"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:backgroundTint="@color/red_primary"
+                    android:textColor="@color/white"
+                    app:cornerRadius="12dp"
+                    android:layout_marginTop="12dp" />
+
+                <!-- Nota informativa -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="10dp"
+                    android:background="#FFF3E0"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@android:drawable/ic_dialog_info"
+                        app:tint="#F57C00"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Aviso" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Se solicitarán términos y condiciones antes de subir tu fórmula médica, conforme a la Ley 1581 de 2012."
+                        android:textColor="#E65100"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Notas adicionales -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Notas adicionales (opcional)"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="14dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPrescriptionNotes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:maxLines="3"
+                        android:hint="Ej: Fórmula para Amoxicilina 500mg — Dr. García" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Barra de progreso de subida -->
+                <LinearLayout
+                    android:id="@+id/uploadProgressContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/txtUploadStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Subiendo fórmula médica..."
+                        android:textColor="@color/gray_text_muted"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="6dp" />
+
+                    <ProgressBar
+                        android:id="@+id/uploadProgressBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:indeterminate="true"
+                        android:progressTint="@color/red_primary"
+                        android:progressBackgroundTint="@color/gray_border" />
+                </LinearLayout>
+
+                <!-- Botón de subir -->
+                <Button
+                    android:id="@+id/btnUpload"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Subir Fórmula Médica"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:backgroundTint="@color/red_primary"
+                    android:textColor="@color/white"
+                    app:cornerRadius="14dp"
+                    android:enabled="false" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- HISTORIAL DE RECETAS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mis Recetas Cargadas"
+            android:textColor="@color/gray_text_dark"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPrescriptionHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            tools:listitem="@layout/item_prescription" />
+
+        <!-- Mensaje sin recetas -->
+        <TextView
+            android:id="@+id/txtNoPrescriptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Aún no has cargado ninguna fórmula médica."
+            android:textColor="@color/gray_text_muted"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>
