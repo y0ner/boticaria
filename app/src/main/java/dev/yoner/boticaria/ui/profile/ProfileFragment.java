@@ -52,7 +52,7 @@ public class ProfileFragment extends Fragment {
                     binding.txtProfileInitials.setText(user.getName().substring(0, 1).toUpperCase());
                 }
 
-                // Cargar campos de edición si están vacíos o no tienen el foco actual del teclado (para ver cambios desde Firebase)
+                // Cargar campos de edición si están vacíos o no tienen el foco actual del teclado
                 if (TextUtils.isEmpty(binding.profileName.getText()) || !binding.profileName.hasFocus()) {
                     binding.profileName.setText(user.getName());
                 }
