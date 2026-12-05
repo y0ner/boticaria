@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boticaria · Tu droguería de barrio, en el celular</title>
+<meta name="description" content="App Android de código abierto para pedir en una droguería de barrio: catálogo, carrito con cupones, fórmula médica y seguimiento del pedido. Funciona sin internet. Es una demostración.">
+<meta name="theme-color" content="#D32F3A" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Boticaria · Tu droguería de barrio, en el celular">
+<meta property="og:description" content="App Android de código abierto: catálogo, carrito, fórmula médica y seguimiento del pedido, sin internet.">
+<meta property="og:url" content="https://boticaria-app.vercel.app/">
+<meta property="og:image" content="https://boticaria-app.vercel.app/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500 800;font-stretch:100%;font-display:swap;src:url(/fonts/bricolage-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --red:#D32F3A;--red-ink:#A3202A;--rose:#FCE4E5;--on-red:#FFFFFF;
+  --cream:#FFF1E6;--cream-ink:#9A3412;
+  --bg:#F7F8FA;--surface:#FFFFFF;--surface-2:#F0F2F5;--ink:#1C2026;--ink-2:#3D434D;--muted:#5F6670;--line:#E3E6EA;
+  --success:#166B42;--success-bg:#E3F4EA;
+  --hero:#D32F3A;--hero-ink:#FFFFFF;--hero-soft:rgba(255,255,255,.86);
+  --band:#14171C;--band-ink:#ECEEF2;--band-muted:#A0A6B0;--band-line:#2C3038;
+  --shadow:0 18px 40px -18px rgba(28,32,38,.35),0 4px 10px -4px rgba(28,32,38,.12);
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --radius:16px;--wrap:1160px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --red:#FF6B70;--red-ink:#FFB3B5;--rose:#3F1D20;--on-red:#2B0306;
+  --cream:#2E241C;--cream-ink:#FFB27F;
+  --bg:#121418;--surface:#1C1F25;--surface-2:#262A31;--ink:#ECEEF2;--ink-2:#C9CDD4;--muted:#A0A6B0;--line:#2C3038;
+  --success:#6FD39C;--success-bg:#16302A;
+  --hero:#3A1A1D;--hero-ink:#ECEEF2;--hero-soft:#D8C9CA;
+  --band:#0C0E11;--band-line:#23272E;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;scrollbar-color:var(--muted) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--red-ink);text-underline-offset:.2em;text-decoration-thickness:1px}
+::selection{background:var(--red);color:var(--on-red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
+.hero :focus-visible{outline-color:var(--hero-ink)}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-optical-sizing:auto}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:750}
+h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Navegación */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--hero) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);color:var(--hero-ink)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-family:var(--display);font-weight:750;font-size:1.25rem;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{color:var(--hero-ink);text-decoration:none;font-size:.95rem;font-weight:550;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.nav-links a:hover{background:rgba(255,255,255,.14)}
+.tools{display:flex;gap:6px}
+.tool{appearance:none;border:1px solid rgba(255,255,255,.38);background:transparent;color:var(--hero-ink);font:600 .85rem var(--sans);min-width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 10px}
+.tool:hover{background:rgba(255,255,255,.14)}
+.tool .icon{width:20px;height:20px}
+
+/* Héroe */
+.hero{background:var(--hero);color:var(--hero-ink);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding-top:40px;padding-bottom:0}
+.hero h1{font-size:clamp(2.5rem,5.4vw,4.4rem);font-weight:800;letter-spacing:-.03em}
+.hero .lead{margin-top:22px;font-size:1.15rem;color:var(--hero-soft);max-width:34em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:700 1.02rem var(--sans);text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s;cursor:pointer;border:0}
+.btn:active{transform:translateY(1px)}
+.btn-light{background:#FFFFFF;color:#A3202A;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .btn-light{background:#FF6B70;color:#2B0306}
+.btn-light:hover{box-shadow:0 14px 30px -12px rgba(0,0,0,.55)}
+.btn-ghost{color:var(--hero-ink);border:1.5px solid rgba(255,255,255,.55);background:transparent}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:26px 0 56px;padding:0;list-style:none;font-size:.93rem;color:var(--hero-soft)}
+.meta li{display:flex;align-items:center;gap:8px}
+.meta .icon{width:18px;height:18px}
+
+.stage{position:relative;height:560px;align-self:end}
+.phone{position:absolute;width:250px;border-radius:30px;overflow:hidden;border:7px solid #0F1114;background:#0F1114;box-shadow:0 40px 60px -30px rgba(0,0,0,.6),0 10px 20px -10px rgba(0,0,0,.35)}
+.phone img{border-radius:22px}
+.phone.a{left:6%;top:30px;transform:rotate(-6deg)}
+.phone.b{left:46%;top:84px;transform:rotate(5deg)}
+.ticket{position:absolute;left:0;right:6%;bottom:40px;margin:0 auto;max-width:360px;background:var(--surface);color:var(--ink);border-radius:var(--radius);padding:18px 20px 16px;box-shadow:var(--shadow)}
+.ticket-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ticket-title{font:750 1.05rem var(--display);letter-spacing:-.01em}
+.chip{font:700 .72rem var(--sans);padding:4px 10px;border-radius:999px;background:var(--rose);color:var(--red-ink);white-space:nowrap;transition:background .4s,color .4s}
+.chip.done{background:var(--success-bg);color:var(--success)}
+.eta{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums}
+.eta .icon{width:16px;height:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;padding:0;list-style:none;position:relative}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);position:relative;text-align:center}
+.steps li::before{content:"";position:absolute;top:15px;left:calc(-50% + 17px);right:calc(50% + 17px);height:2px;background:var(--line);transition:background .5s}
+.steps li:first-child::before{display:none}
+.steps li.past::before,.steps li.now::before{background:var(--red)}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 .8rem var(--sans);background:var(--surface-2);color:var(--muted);position:relative;z-index:1;transition:background .5s,color .5s,box-shadow .5s}
+.dot svg{width:16px;height:16px;stroke:var(--on-red);display:none}
+.steps li.past .dot{background:var(--red)}
+.steps li.past .dot svg{display:block}
+.steps li.past .dot span{display:none}
+.steps li.now .dot{background:var(--surface);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.steps li.now{color:var(--ink);font-weight:700}
+.driver{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.driver img{width:36px;height:36px;border-radius:50%}
+.driver small{display:block;color:var(--muted);font-size:.74rem;line-height:1.2}
+.driver b{font-size:.9rem}
+.driver .call{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--on-red);display:grid;place-items:center}
+.driver .call .icon{width:18px;height:18px}
+
+/* Funciones */
+section{padding:112px 0}
+.features .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
+.features .intro{position:sticky;top:110px}
+.features .intro p{margin-top:18px;color:var(--ink-2);max-width:30em}
+.flist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.flist li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;padding:26px 0;border-bottom:1px solid var(--line)}
+.flist .ico{width:48px;height:48px;border-radius:14px;background:var(--rose);color:var(--red-ink);display:grid;place-items:center}
+:root[data-theme="dark"] .flist .ico{color:var(--red)}
+.flist p{margin-top:6px;color:var(--ink-2);max-width:60ch}
+.flist code{font:500 .9em var(--mono);background:var(--surface-2);padding:1px 6px;border-radius:6px}
+
+/* Franja oscura: seguimiento */
+.band{background:var(--band);color:var(--band-ink)}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.band p.lead{margin-top:18px;color:var(--band-muted);max-width:32em}
+.timeline{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--band-line)}
+.timeline li:last-child{border-bottom:1px solid var(--band-line)}
+.timeline time{font:600 .95rem var(--mono);color:#FF8A8E;font-variant-numeric:tabular-nums}
+.timeline b{display:block;font-family:var(--display);font-weight:700;font-size:1.08rem}
+.timeline span{color:var(--band-muted);font-size:.95rem}
+.duo{display:flex;gap:22px;justify-content:center}
+.duo .phone{position:static;width:min(46%,260px)}
+.duo .phone:nth-child(1){transform:translateY(28px)}
+
+/* Galería */
+.gallery h2{max-width:16em}
+.gallery .note{margin-top:14px;color:var(--muted)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,232px);gap:20px;overflow-x:auto;padding:36px 24px 28px;margin:0 auto;max-width:calc(var(--wrap) + 48px);scroll-snap-type:x mandatory;scrollbar-width:thin}
+.strip figure{margin:0;scroll-snap-align:start}
+.strip img{border-radius:22px;border:6px solid #0F1114;background:#0F1114;box-shadow:var(--shadow)}
+.strip figcaption{margin-top:12px;font-size:.92rem;color:var(--ink-2);font-weight:600}
+
+/* Privacidad */
+.privacy{background:var(--cream)}
+.privacy .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.privacy h2{color:var(--ink)}
+.privacy .shield{width:64px;height:64px;color:var(--cream-ink);margin-bottom:22px}
+.privacy .intro p{margin-top:18px;color:var(--ink-2)}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.plist li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:var(--surface);box-shadow:0 1px 2px rgba(28,32,38,.06)}
+.plist .icon{color:var(--success);margin-top:2px}
+.plist b{display:block}
+.plist span{color:var(--ink-2);font-size:.95rem}
+
+/* Descarga */
+.download .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
+.download .intro p{margin-top:18px;color:var(--ink-2);max-width:32em}
+.download .btn-main{margin-top:28px;background:var(--red);color:var(--on-red);box-shadow:0 12px 26px -14px var(--red)}
+.download .btn-main:hover{box-shadow:0 16px 32px -14px var(--red)}
+.steps-install{margin:28px 0 0;padding-left:1.3em;color:var(--ink-2)}
+.steps-install li{margin:6px 0}
+.demo{margin-top:24px;padding:16px 18px;border-radius:14px;background:var(--surface-2);font-size:.95rem;color:var(--ink-2)}
+.demo code{font:600 .92em var(--mono);color:var(--ink)}
+.sheet{background:var(--surface);border-radius:var(--radius);padding:8px 24px;box-shadow:var(--shadow)}
+.sheet dl{margin:0}
+.sheet .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.sheet .row:last-child{border-bottom:0}
+.sheet dt{color:var(--muted);font-size:.93rem}
+.sheet dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.hash{display:flex;flex-direction:column;gap:10px}
+.hash code{font:500 .78rem/1.5 var(--mono);word-break:break-all;color:var(--ink-2);font-weight:500}
+.copy{align-self:flex-start;appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .85rem var(--sans);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.copy:hover{border-color:var(--muted)}
+.copy .icon{width:16px;height:16px}
+
+/* Pie */
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:.93rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--ink-2)}
+
+@media (max-width:960px){
+  .hero .wrap,.features .wrap,.band .wrap,.privacy .wrap,.download .wrap{grid-template-columns:1fr;gap:40px}
+  .features .intro{position:static}
+  .stage{height:540px;max-width:520px;width:100%;margin:0 auto}
+  .nav-links{display:none}
+  .tools{margin-left:auto}
+  section{padding:84px 0}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  .hero .wrap{padding-top:36px}
+  .stage{height:440px}
+  .phone{width:172px;border-width:6px;border-radius:24px}
+  .phone img{border-radius:18px}
+  .phone.a{left:2%;top:18px}
+  .phone.b{left:auto;right:2%;top:56px}
+  .ticket{right:0;bottom:24px;padding:16px}
+  .sheet .row{grid-template-columns:1fr;gap:4px}
+  .timeline li{grid-template-columns:72px minmax(0,1fr)}
+  .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before{transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 100 100"><path fill="#D32F3A" d="M28 4h44a24 24 0 0 1 24 24v44a24 24 0 0 1-24 24H28A24 24 0 0 1 4 72V28A24 24 0 0 1 28 4Z"/><path fill="#fff" d="M42 22h16a3 3 0 0 1 3 3v14h14a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H61v14a3 3 0 0 1-3 3H42a3 3 0 0 1-3-3V61H25a3 3 0 0 1-3-3V42a3 3 0 0 1 3-3h14V25a3 3 0 0 1 3-3Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-6 3 4-14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0Z"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.2a1 1 0 0 1-1 .8h-9a1 1 0 0 1-1-.8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+    <symbol id="i-coupon" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8Z"/><path d="M6 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6m-6 4h4"/></symbol>
+    <symbol id="i-orders" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5m-9 5v8"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><path d="M4.5 6h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0Z"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M7.5 2h9a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7m4 0A10 10 0 0 1 19 13M2 9.5a15 15 0 0 1 4.4-2.8m4.6-.7A15 15 0 0 1 22 9.5M12 20h.01"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0Zm14 0-3 7a3.5 3.5 0 0 0 6 0ZM8 21h8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Z"/><path d="M16 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  </defs>
+</svg>
+
+<a class="sr" href="#funciones" data-i18n="skip">Saltar al contenido</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Boticaria"><svg aria-hidden="true"><use href="#i-logo"/></svg>Boticaria</a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#funciones" data-i18n="nav.features">Funciones</a>
+      <a href="#seguimiento" data-i18n="nav.tracking">Seguimiento</a>
+      <a href="#capturas" data-i18n="nav.screens">Capturas</a>
+      <a href="#privacidad" data-i18n="nav.privacy">Privacidad</a>
+      <a href="#descargar" data-i18n="nav.download">Descargar</a>
+    </nav>
+    <div class="tools">
+      <button class="tool" id="lang" type="button" aria-label="Read in English">EN</button>
+      <button class="tool" id="theme" type="button" aria-label="Cambiar a tema oscuro"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="titulo">
+  <div class="wrap">
+    <div>
+      <h1 id="titulo" data-i18n="hero.title">Tu droguería de barrio, en el celular.</h1>
+      <p class="lead" data-i18n="hero.lead">Boticaria es una app Android de código abierto para pedir a domicilio: catálogo, carrito con cupones, fórmula médica y seguimiento del pedido. Funciona sin internet y es una demostración: ningún pedido llega a una droguería real.</p>
+      <div class="ctas">
+        <a class="btn btn-light" href="https://github.com/y0ner/boticaria/releases/latest/download/boticaria-v1.0.0.apk"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="cta.download">Descargar APK</span></a>
+        <a class="btn btn-ghost" href="https://github.com/y0ner/boticaria"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-i18n="cta.code">Ver el código</span></a>
+      </div>
+      <ul class="meta">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-android"/></svg><span data-i18n="meta.android">Android 7.0 o superior</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-size>1,9 MB</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg><span data-i18n="meta.offline">Sin internet</span></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg><span data-i18n="meta.license">Licencia MIT</span></li>
+      </ul>
+    </div>
+    <div class="stage">
+      <div class="phone a"><img src="/img/s1.webp" width="540" height="1200" alt="Catálogo de Boticaria con productos, precios y filtros por categoría" data-i18n-alt="alt.s1"></div>
+      <div class="phone b"><img src="/img/s3.webp" width="540" height="1200" alt="Carrito con fórmula médica, domiciliario y cupón aplicado" data-i18n-alt="alt.s3"></div>
+      <div class="ticket" aria-hidden="true">
+        <div class="ticket-top"><span class="ticket-title" data-i18n="t.order">Pedido #1039</span><span class="chip" id="chip">Recibido</span></div>
+        <div class="eta"><svg class="icon"><use href="#i-clock"/></svg><span id="eta">Llega en unos 15 minutos</span></div>
+        <ol class="steps" id="steps">
+          <li class="now"><span class="dot"><svg class="icon"><use href="#i-check"/></svg><span>1</span></span><span data-i18n="st.1">Recibido</span></li>
+          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg><span>2</span></span><span data-i18n="st.2">Preparado</span></li>
+          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg><span>3</span></span><span data-i18n="st.3">En camino</span></li>
+          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg><span>4</span></span><span data-i18n="st.4">Entregado</span></li>
+        </ol>
+        <div class="driver"><img src="/img/avatar.webp" width="72" height="72" alt=""><div><small data-i18n="t.driver">Tu domiciliario</small><b data-i18n="t.driverName">Andrés P. · Moto</b></div><span class="call"><svg class="icon"><use href="#i-phone"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="funciones" aria-labelledby="f-titulo">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="f-titulo" data-i18n="f.title">Todo el pedido, de la vitrina a la puerta.</h2>
+      <p data-i18n="f.lead">Cinco pestañas, como en la droguería: miras, eliges, adjuntas la fórmula si hace falta, pagas al recibir y sigues el pedido. Todo vive en el celular, en una base SQLite.</p>
+    </div>
+    <ul class="flist">
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><div><h3 data-i18n="f1.h">Catálogo con búsqueda y categorías</h3><p data-i18n="f1.p">17 productos de ejemplo entre medicamentos, cuidado personal, bienestar y bebés. Buscas por nombre o principio activo, y los que piden fórmula lo dicen desde la tarjeta.</p></div></li>
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-coupon"/></svg></span><div><h3 data-i18n="f2.h">Carrito con cupones y domicilio gratis</h3><p data-i18n-html="f2.p">Cupones como <code>SALUD20</code> o <code>BOTICARIA10</code>, domicilio de $ 5.000 y gratis desde 3 productos. El total se recalcula en cada cambio.</p></div></li>
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><div><h3 data-i18n="f3.h">Fórmula médica sin pedir permisos</h3><p data-i18n="f3.p">Tomas la foto con la cámara o la eliges de la galería. La app guarda una copia reducida y bien orientada solo en el celular, con tu consentimiento, y te dice si está disponible, adjunta a un pedido o ya usada.</p></div></li>
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg></span><div><h3 data-i18n="f4.h">Domiciliario y pago al recibir</h3><p data-i18n="f4.p">Eliges quién te lleva el pedido y pagas en efectivo o con datáfono en la puerta. La app nunca pide datos de tarjeta.</p></div></li>
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-orders"/></svg></span><div><h3 data-i18n="f5.h">Seguimiento e historial</h3><p data-i18n="f5.p">El pedido avanza solo en cuatro pasos, con el tiempo estimado y un botón para llamar al domiciliario. El historial guarda el detalle de cada compra.</p></div></li>
+      <li><span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></span><div><h3 data-i18n="f6.h">Tema claro, oscuro o automático</h3><p data-i18n="f6.p">Español e inglés, áreas táctiles de 48 dp y descripciones para TalkBack en cada botón.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="seguimiento" aria-labelledby="b-titulo">
+  <div class="wrap">
+    <div>
+      <h2 id="b-titulo" data-i18n="b.title">El pedido avanza solo, con el reloj.</h2>
+      <p class="lead" data-i18n="b.lead">No hay servidor ni droguería al otro lado: la etapa sale de la hora en que hiciste el pedido. Así se puede probar el seguimiento completo en un cuarto de hora, sin conexión.</p>
+      <ol class="timeline">
+        <li><time data-i18n="b.t1">0–2 min</time><div><b data-i18n="st.1">Recibido</b><span data-i18n="b.d1">La droguería confirma el pedido.</span></div></li>
+        <li><time data-i18n="b.t2">2–5 min</time><div><b data-i18n="st.2">Preparado</b><span data-i18n="b.d2">Los productos están empacados.</span></div></li>
+        <li><time data-i18n="b.t3">5–15 min</time><div><b data-i18n="st.3">En camino</b><span data-i18n="b.d3">El domiciliario va hacia tu dirección.</span></div></li>
+        <li><time data-i18n="b.t4">15 min</time><div><b data-i18n="st.4">Entregado</b><span data-i18n="b.d4">Pasa al historial con su detalle.</span></div></li>
+      </ol>
+    </div>
+    <div class="duo">
+      <div class="phone"><img src="/img/pedidos-oscuro.webp" width="540" height="1200" alt="Seguimiento del pedido en cuatro pasos con el domiciliario" data-i18n-alt="alt.s4" loading="lazy"></div>
+      <div class="phone"><img src="/img/s8.webp" width="540" height="1200" alt="Catálogo en tema oscuro" data-i18n-alt="alt.s8" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery" id="capturas" aria-labelledby="g-titulo">
+  <div class="wrap">
+    <h2 id="g-titulo" data-i18n="g.title">Así se ve en un celular de verdad.</h2>
+    <p class="note" data-i18n="g.note">Capturas de la APK publicada en un Xiaomi con Android 16. Los productos, las personas y los pedidos son de ejemplo.</p>
+  </div>
+  <div class="strip" tabindex="0" role="region" aria-label="Capturas" data-i18n-aria="g.region">
+    <figure><img src="/img/s1.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c1">Catálogo</figcaption></figure>
+    <figure><img src="/img/s2.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c2">Detalle de producto</figcaption></figure>
+    <figure><img src="/img/s3.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c3">Carrito con cupón</figcaption></figure>
+    <figure><img src="/img/s4.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c4">Seguimiento del pedido</figcaption></figure>
+    <figure><img src="/img/s5.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c5">Recetas médicas</figcaption></figure>
+    <figure><img src="/img/s6.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c6">Perfil y tema</figcaption></figure>
+    <figure><img src="/img/s7.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c7">Ingreso con cuenta demo</figcaption></figure>
+    <figure><img src="/img/s8.webp" width="540" height="1200" alt="" loading="lazy"><figcaption data-i18n="c8">Catálogo en oscuro</figcaption></figure>
+  </div>
+</section>
+
+<section class="privacy" id="privacidad" aria-labelledby="p-titulo">
+  <div class="wrap">
+    <div class="intro">
+      <svg class="icon shield" aria-hidden="true"><use href="#i-shield"/></svg>
+      <h2 id="p-titulo" data-i18n="p.title">Tus datos no salen del celular.</h2>
+      <p data-i18n="p.lead">Una fórmula médica es un dato sensible. Boticaria no tiene a dónde enviarla: la app no pide el permiso de internet.</p>
+    </div>
+    <ul class="plist">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b data-i18n="p1.b">Sin internet ni servidores</b><span data-i18n="p1.s">El manifiesto no declara INTERNET. Cuentas, pedidos y fórmulas viven en una base SQLite local.</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b data-i18n="p2.b">Sin permisos peligrosos</b><span data-i18n="p2.s">Ni cámara, ni fotos, ni llamadas: usa el selector de fotos de Android, la app de cámara y el marcador.</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b data-i18n="p3.b">Consentimiento antes de guardar</b><span data-i18n="p3.s">Cada fórmula se guarda solo si aceptas su uso para despachar el pedido (Ley 1581 de 2012).</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b data-i18n="p4.b">Sin copias en la nube</b><span data-i18n="p4.s">Las copias de seguridad y la transferencia entre celulares están desactivadas.</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b data-i18n="p5.b">Contraseñas con PBKDF2</b><span data-i18n="p5.s">Se guardan con sal y 120.000 iteraciones de HMAC-SHA256, nunca en texto plano.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="download" id="descargar" aria-labelledby="d-titulo">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="d-titulo" data-i18n="d.title">Descárgala y pruébala en cinco minutos.</h2>
+      <p data-i18n="d.lead">La APK está firmada con la clave del proyecto y publicada en GitHub. No está en Play Store.</p>
+      <a class="btn btn-main" href="https://github.com/y0ner/boticaria/releases/latest/download/boticaria-v1.0.0.apk"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="cta.downloadFull">Descargar Boticaria 1.0.0</span></a>
+      <ol class="steps-install">
+        <li data-i18n="d.s1">Abre el archivo descargado en el celular.</li>
+        <li data-i18n="d.s2">Si Android lo pide, permite instalar apps de esta fuente.</li>
+        <li data-i18n="d.s3">Abre Boticaria y toca «Entrar con la cuenta demo».</li>
+      </ol>
+      <p class="demo" data-i18n-html="d.demo">Cuenta demo: <code>ana@demo.boticaria</code> · clave <code>demo1234</code>. Trae tres pedidos entregados y dos fórmulas.</p>
+    </div>
+    <div class="sheet">
+      <dl>
+        <div class="row"><dt data-i18n="s.version">Versión</dt><dd>1.0.0</dd></div>
+        <div class="row"><dt data-i18n="s.date">Publicada</dt><dd data-i18n="s.dateVal">4 de diciembre de 2026</dd></div>
+        <div class="row"><dt data-i18n="s.size">Tamaño</dt><dd data-size>1,9 MB</dd></div>
+        <div class="row"><dt data-i18n="s.req">Requisitos</dt><dd data-i18n="s.reqVal">Android 7.0 o superior</dd></div>
+        <div class="row"><dt data-i18n="s.perm">Permisos</dt><dd data-i18n="s.permVal">Ninguno peligroso</dd></div>
+        <div class="row"><dt data-i18n="s.lic">Licencia</dt><dd><a href="https://github.com/y0ner/boticaria/blob/main/LICENSE">MIT</a></dd></div>
+        <div class="row"><dt data-i18n="s.cert">Certificado (SHA-256)</dt><dd class="hash"><code id="sha">8D:C8:4E:CC:F3:E5:47:0F:2D:F9:C0:E5:A1:90:8C:E5:2D:77:CB:15:11:66:DA:3F:E2:35:EA:B0:48:63:EC:51</code><button class="copy" type="button" id="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="s.copy">Copiar</span></button></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i18n="foot">Boticaria es una app de demostración de código abierto. No tiene relación con ninguna droguería real.</p>
+    <nav aria-label="Enlaces">
+      <a href="https://github.com/y0ner/boticaria">GitHub</a>
+      <a href="https://github.com/y0ner/boticaria/releases" data-i18n="foot.rel">Versiones</a>
+      <a href="https://github.com/y0ner/boticaria/blob/main/CHANGELOG.md" data-i18n="foot.log">Cambios</a>
+      <a href="https://github.com/y0ner/boticaria/blob/main/README.es.md" data-i18n="foot.readme">Documentación</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const en = {
+    "skip":"Skip to content","nav.features":"Features","nav.tracking":"Tracking","nav.screens":"Screenshots","nav.privacy":"Privacy","nav.download":"Download",
+    "hero.title":"Your neighborhood drugstore, on your phone.",
+    "hero.lead":"Boticaria is an open-source Android app for home delivery: catalog, cart with coupons, medical prescriptions and order tracking. It works offline and it is a demo: no order reaches a real drugstore.",
+    "cta.download":"Download APK","cta.code":"View the code","cta.downloadFull":"Download Boticaria 1.0.0",
+    "meta.android":"Android 7.0 or later","meta.offline":"Works offline","meta.license":"MIT license",
+    "t.order":"Order #1039","t.driver":"Your courier","t.driverName":"Andrés P. · Motorbike",
+    "st.1":"Received","st.2":"Prepared","st.3":"On the way","st.4":"Delivered",
+    "f.title":"The whole order, from the shelf to your door.",
+    "f.lead":"Five tabs, like at the drugstore: browse, pick, attach the prescription if needed, pay on delivery and follow the order. Everything lives on the phone, in a SQLite database.",
+    "f1.h":"Catalog with search and categories","f1.p":"17 sample products across medicines, personal care, wellness and baby. Search by name or active ingredient; the ones that need a prescription say so on the card.",
+    "f2.h":"Cart with coupons and free delivery","f2.p":"Coupons like <code>SALUD20</code> or <code>BOTICARIA10</code>, a $5,000 delivery fee that is free from 3 products. The total updates on every change.",
+    "f3.h":"Prescriptions without asking for permissions","f3.p":"Take the photo with the camera or pick it from the gallery. The app keeps a smaller, correctly rotated copy only on the phone, with your consent, and tells you whether it is available, attached to an order or used.",
+    "f4.h":"Courier and pay on delivery","f4.p":"Choose who brings your order and pay in cash or by card terminal at the door. The app never asks for card details.",
+    "f5.h":"Tracking and history","f5.p":"The order moves through four steps on its own, with an estimated time and a button to call the courier. The history keeps the detail of every purchase.",
+    "f6.h":"Light, dark or automatic theme","f6.p":"Spanish and English, 48 dp touch targets and TalkBack descriptions on every button.",
+    "b.title":"The order moves on its own, by the clock.","b.lead":"There is no server or drugstore on the other side: the stage comes from the time you placed the order. You can try the whole tracking flow in a quarter of an hour, offline.",
+    "b.t1":"0–2 min","b.t2":"2–5 min","b.t3":"5–15 min","b.t4":"15 min",
+    "b.d1":"The drugstore confirms the order.","b.d2":"The products are packed.","b.d3":"The courier heads to your address.","b.d4":"It moves to the history with its detail.",
+    "g.title":"This is how it looks on a real phone.","g.note":"Screenshots of the published APK on a Xiaomi running Android 16. Products, people and orders are samples.","g.region":"Screenshots",
+    "c1":"Catalog","c2":"Product detail","c3":"Cart with coupon","c4":"Order tracking","c5":"Prescriptions","c6":"Profile and theme","c7":"Sign in with the demo account","c8":"Dark catalog",
+    "p.title":"Your data never leaves the phone.","p.lead":"A medical prescription is sensitive data. Boticaria has nowhere to send it: the app does not request the internet permission.",
+    "p1.b":"No internet, no servers","p1.s":"The manifest does not declare INTERNET. Accounts, orders and prescriptions live in a local SQLite database.",
+    "p2.b":"No dangerous permissions","p2.s":"No camera, photos or phone permissions: it uses Android’s photo picker, the camera app and the dialer.",
+    "p3.b":"Consent before saving","p3.s":"A prescription is saved only if you accept its use to fulfil the order (Colombian Law 1581 of 2012).",
+    "p4.b":"No cloud copies","p4.s":"Backups and device-to-device transfer are turned off.",
+    "p5.b":"Passwords with PBKDF2","p5.s":"Stored with a salt and 120,000 HMAC-SHA256 iterations, never in plain text.",
+    "d.title":"Download it and try it in five minutes.","d.lead":"The APK is signed with the project key and published on GitHub. It is not on the Play Store.",
+    "d.s1":"Open the downloaded file on your phone.","d.s2":"If Android asks, allow installing apps from this source.","d.s3":"Open Boticaria and tap “Sign in with the demo account”.",
+    "d.demo":"Demo account: <code>ana@demo.boticaria</code> · password <code>demo1234</code>. It comes with three delivered orders and two prescriptions.",
+    "s.version":"Version","s.date":"Released","s.dateVal":"December 4, 2026","s.size":"Size","s.req":"Requirements","s.reqVal":"Android 7.0 or later","s.perm":"Permissions","s.permVal":"None dangerous","s.lic":"License","s.cert":"Certificate (SHA-256)","s.copy":"Copy","s.copied":"Copied",
+    "foot":"Boticaria is an open-source demo app. It has no relation to any real drugstore.","foot.rel":"Releases","foot.log":"Changelog","foot.readme":"Documentation",
+    "alt.s1":"Boticaria catalog with products, prices and category filters","alt.s3":"Cart with prescription, courier and applied coupon","alt.s4":"Order tracking in four steps with the courier","alt.s8":"Catalog in dark theme"
+  };
+  const etaEs = n => n === 0 ? "Entregado" : `Llega en unos ${n} minutos`;
+  const etaEn = n => n === 0 ? "Delivered" : `Arrives in about ${n} minutes`;
+  const es = {};
+  document.querySelectorAll("[data-i18n]").forEach(el => es[el.dataset.i18n] = el.textContent);
+  document.querySelectorAll("[data-i18n-html]").forEach(el => es[el.dataset.i18nHtml] = el.innerHTML);
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => es[el.dataset.i18nAlt] = el.alt);
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => es[el.dataset.i18nAria] = el.getAttribute("aria-label"));
+  es["s.copied"] = "Copiado";
+  const root = document.documentElement;
+  const qs = new URLSearchParams(location.search).get("lang");
+  let lang = (qs === "es" || qs === "en") ? qs : localStorage.getItem("lang") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en");
+  const t = k => (lang === "en" ? en : es)[k];
+  function applyLang(){
+    root.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+    document.querySelectorAll("[data-i18n-alt]").forEach(el => el.alt = t(el.dataset.i18nAlt));
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+    document.querySelectorAll("[data-size]").forEach(el => el.textContent = lang === "en" ? el.dataset.size || el.textContent.replace(",", ".") : (el.dataset.sizeEs ||= el.textContent));
+    const b = document.getElementById("lang");
+    b.textContent = lang === "en" ? "ES" : "EN";
+    b.setAttribute("aria-label", lang === "en" ? "Leer en español" : "Read in English");
+    applyTheme(); render();
+  }
+  const qt = new URLSearchParams(location.search).get("theme");
+  let theme = (qt === "dark" || qt === "light") ? qt : localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  function applyTheme(){
+    root.dataset.theme = theme;
+    const b = document.getElementById("theme");
+    const dark = theme === "dark";
+    b.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${dark ? "sun" : "moon"}"/></svg>`;
+    b.setAttribute("aria-label", lang === "en" ? (dark ? "Switch to light theme" : "Switch to dark theme") : (dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"));
+  }
+  document.getElementById("lang").addEventListener("click", () => { lang = lang === "en" ? "es" : "en"; localStorage.setItem("lang", lang); applyLang(); });
+  document.getElementById("theme").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; localStorage.setItem("theme", theme); applyTheme(); });
+
+  // Seguimiento de muestra: el mismo avance de la app, acelerado.
+  const stepsEl = [...document.querySelectorAll("#steps li")];
+  const minutes = [15, 12, 9, 0];
+  let stage = 0;
+  function render(){
+    stepsEl.forEach((li, i) => { li.className = i < stage ? "past" : i === stage ? (stage === 3 ? "past" : "now") : ""; });
+    const chip = document.getElementById("chip");
+    chip.textContent = t("st." + (stage + 1));
+    chip.classList.toggle("done", stage === 3);
+    document.getElementById("eta").textContent = (lang === "en" ? etaEn : etaEs)(minutes[stage]);
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => { stage = (stage + 1) % 4; render(); }, 2200);
+  } else { stage = 2; }
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("sha").textContent); } catch (e) { return; }
+    const label = copy.querySelector("span");
+    label.textContent = t("s.copied");
+    setTimeout(() => label.textContent = t("s.copy"), 1800);
+  });
+  applyLang();
+})();
+</script>
+</body>
+</html>
