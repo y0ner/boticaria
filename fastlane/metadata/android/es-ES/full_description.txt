@@ -1,0 +1,20 @@
+Boticaria es una aplicación Android de código abierto que simula una droguería de barrio a domicilio. Funciona por completo sin conexión en tu celular usando SQLite (Room): no tiene servidor, no usa internet ni crea cuentas en la nube.
+
+Aviso importante: Boticaria es una aplicación de demostración. Los pedidos no se envían a ninguna droguería real y el estado del pedido activo avanza automáticamente con el paso del tiempo. Todo el catálogo, los domiciliarios y las descripciones son genéricos y ficticios, y no brindan consejos médicos ni dosis.
+
+Funciones principales:
+- Ingreso en un toque con la cuenta demo (ana@demo.boticaria / demo1234) o registro local con contraseñas protegidas mediante PBKDF2-HMAC-SHA256 (120.000 iteraciones).
+- Catálogo con 17 productos de ejemplo en cuatro categorías (Medicamentos, Cuidado personal, Bienestar, Bebés), búsqueda por nombre o principio activo sin importar tildes, filtros por categoría, insignia «Fórmula» y pantalla de detalle con selector de cantidad.
+- Carrito y confirmación con cupones promocionales (BOTICARIA10, SALUD20, BIENVENIDA15, AHORRO5), domicilio de $ 5.000 gratis desde 3 unidades, elección entre 4 domiciliarios de ejemplo (moto o bicicleta), dirección editable y pago en efectivo o datáfono al recibir (nunca pide datos de tarjeta).
+- Validación de fórmula médica: si el carrito incluye un medicamento con receta, exige seleccionar una fórmula disponible antes de realizar el pedido.
+- Gestión privada de recetas: toma una foto con la cámara o elige una imagen con el selector de Android sin solicitar permisos peligrosos. La copia se reduce a un lado máximo de 1600 px, se orienta según EXIF y se guarda solo en almacenamiento privado tras aceptar el consentimiento explícito (Ley 1581 de 2012).
+- Seguimiento e historial de pedidos: observa cómo avanza el pedido activo en cuatro etapas automáticas —Recibido (0-2 min), Preparado (2-5 min), En camino (5-15 min) y Entregado (15+ min)— con minutos estimados, domiciliario asignado y acceso al marcador telefónico (ACTION_DIAL, sin permiso de llamadas), además de un historial con todo el desglose.
+- Perfil y apariencia: edita tu nombre, teléfono y dirección; elige entre tema Automático, Claro u Oscuro; y cierra sesión con confirmación.
+- Bilingüe y accesible: interfaz en español e inglés según el idioma del dispositivo, áreas táctiles mínimas de 48 dp y etiquetas completas para TalkBack.
+
+Privacidad ante todo:
+- Sin permiso de internet, sin analítica, sin rastreo ni anuncios.
+- Sin permisos peligrosos de cámara, almacenamiento o llamadas.
+- Copias de seguridad en la nube y transferencia entre dispositivos desactivadas.
+
+Código abierto bajo licencia MIT.

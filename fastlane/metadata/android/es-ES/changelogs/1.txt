@@ -1,0 +1,6 @@
+Versión inicial 1.0.0 de Boticaria:
+- Demo de droguería sin conexión con ingreso demo en un toque.
+- Catálogo de 17 productos con búsqueda, filtros y vista de detalle.
+- Carrito con cupones, 4 domiciliarios, envío gratis desde 3 unidades y pago al recibir.
+- Fotos privadas de recetas médicas sin permisos peligrosos.
+- Seguimiento en 4 etapas, historial, tema claro/oscuro e idiomas español e inglés.

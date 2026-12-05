@@ -1,0 +1,20 @@
+Boticaria is an open-source, offline neighborhood delivery drugstore demo for Android. Everything runs locally on your phone using SQLite (Room) with no backend server, no internet access, and no cloud accounts.
+
+Important: Boticaria is a demonstration app. Orders are never sent to any real pharmacy or drugstore, and active order status advances automatically based on elapsed local time. All product listings, drivers, and descriptions are generic and fictional, and never offer medical or dosage advice.
+
+Key features:
+- One-tap demo sign-in (ana@demo.boticaria / demo1234) or local account registration with PBKDF2-HMAC-SHA256 password hashing (120,000 iterations).
+- Catalog of 17 sample products across four categories (Medicines, Personal care, Wellness, Baby), accent-insensitive search by name or active ingredient, category filter chips, prescription-required badges, and a product detail screen with quantity selector.
+- Cart & checkout with promo codes (BOTICARIA10, SALUD20, BIENVENIDA15, AHORRO5), flat $ 5.000 delivery fee waived starting at 3 units, choice of 4 sample delivery drivers (motorcycle or bicycle), editable delivery address, and simulated cash or card terminal payment on delivery (never asks for card details).
+- Prescription validation: orders containing prescription-required medicines require selecting an available medical prescription before placing the order.
+- Private prescriptions vault: capture a photo with the camera or select one from the Android Photo Picker without granting dangerous permissions. Images are resized to a maximum 1600 px side, auto-oriented using EXIF metadata, compressed as JPEG, and saved exclusively inside app-private storage after accepting the explicit usage consent notice (Law 1581 of 2012).
+- Live order tracking & history: follow active orders through four automatic stages—Received (0-2 min), Prepared (2-5 min), On the way (5-15 min), and Delivered (15+ min)—with estimated remaining minutes, assigned driver info, and a dialer shortcut (ACTION_DIAL, no phone permission required), plus itemized order history.
+- Profile & personalization: edit your name, phone, and address; switch between Automatic, Light, and Dark Material 3 themes; and sign out with confirmation.
+- Bilingual & accessible: full English and Spanish support matching your device language, 48 dp+ touch targets, and TalkBack labels across every screen.
+
+Privacy by design:
+- Zero network permissions (no INTERNET permission, no analytics, no tracking, no ads).
+- Zero dangerous permissions (no CAMERA, storage, or CALL_PHONE permissions).
+- Cloud backups and device-to-device data transfers are disabled so local health data stays on your device.
+
+Open source under the MIT License.

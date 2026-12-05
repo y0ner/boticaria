@@ -1,0 +1,1 @@
+Demo sin conexión de droguería a domicilio: catálogo, recetas y pedidos.
