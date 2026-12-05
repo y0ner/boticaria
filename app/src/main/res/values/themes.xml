@@ -1,14 +1,78 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Boticaria" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <item name="colorPrimary">@color/red_primary</item>
-        <item name="colorSecondary">@color/yellow_secondary</item>
-        <item name="android:windowBackground">@color/gray_background</item>
-        
-        <!-- Tintes de barra de estado y navegación -->
-        <item name="android:statusBarColor">@color/red_primary</item>
-        <item name="android:navigationBarColor">@color/white</item>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.Boticaria" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Roles de color Material 3 -->
+        <item name="colorPrimary">@color/bt_primary</item>
+        <item name="colorOnPrimary">@color/bt_on_primary</item>
+        <item name="colorPrimaryContainer">@color/bt_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/bt_on_primary_container</item>
+        <item name="colorSecondary">@color/bt_primary</item>
+        <item name="colorOnSecondary">@color/bt_on_primary</item>
+        <item name="colorSecondaryContainer">@color/bt_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/bt_on_secondary_container</item>
+        <item name="colorTertiary">@color/bt_success</item>
+        <item name="colorOnTertiary">@color/bt_on_primary</item>
+        <item name="colorTertiaryContainer">@color/bt_success_container</item>
+        <item name="colorOnTertiaryContainer">@color/bt_success</item>
+        <item name="colorError">@color/bt_error</item>
+        <item name="colorOnError">@color/bt_on_error</item>
+
+        <item name="android:colorBackground">@color/bt_background</item>
+        <item name="colorOnBackground">@color/bt_on_surface</item>
+        <item name="colorSurface">@color/bt_surface</item>
+        <item name="colorOnSurface">@color/bt_on_surface</item>
+        <item name="colorSurfaceVariant">@color/bt_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/bt_on_surface_variant</item>
+        <item name="colorOutline">@color/bt_outline</item>
+        <item name="colorOutlineVariant">@color/bt_outline</item>
+
+        <item name="colorSurfaceContainerLowest">@color/bt_surface</item>
+        <item name="colorSurfaceContainerLow">@color/bt_surface</item>
+        <item name="colorSurfaceContainer">@color/bt_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/bt_surface_variant</item>
+        <item name="colorSurfaceContainerHighest">@color/bt_surface_variant</item>
+
+        <item name="colorSurfaceInverse">@color/bt_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/bt_on_surface_inverse</item>
+        <item name="colorPrimaryInverse">@color/bt_primary_inverse</item>
+        <!-- Las superficies usan los colores del diseño, no el tinte del primario. -->
+        <item name="elevationOverlayEnabled">false</item>
+
+        <item name="android:textColorPrimary">@color/bt_on_surface</item>
+        <item name="android:textColorSecondary">@color/bt_on_surface_variant</item>
+
+        <!-- Atributos propios de Boticaria -->
+        <item name="colorSuccess">@color/bt_success</item>
+        <item name="colorSuccessContainer">@color/bt_success_container</item>
+        <item name="colorRating">@color/bt_rating</item>
+        <item name="colorCatalogHeader">@color/bt_catalog_header</item>
+        <item name="colorOnCatalogHeader">@color/bt_on_catalog_header</item>
+        <item name="textColorSecondaryStrong">@color/bt_text_secondary_strong</item>
+
+        <!-- Ventana y barras del sistema -->
+        <item name="android:windowBackground">@color/bt_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Estilos por defecto de componentes -->
+        <item name="materialButtonStyle">@style/Widget.Boticaria.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Boticaria.Button.Outlined</item>
+        <item name="materialIconButtonFilledStyle">@style/Widget.Boticaria.IconButton.Filled</item>
+        <item name="materialIconButtonFilledTonalStyle">@style/Widget.Boticaria.IconButton.Tonal</item>
+        <item name="materialCardViewStyle">@style/Widget.Boticaria.Card</item>
+        <item name="chipStyle">@style/Widget.Boticaria.Chip.Filter</item>
+        <item name="textInputStyle">@style/Widget.Boticaria.TextInputLayout</item>
+        <item name="bottomNavigationStyle">@style/Widget.Boticaria.BottomNavigation</item>
+
+        <!-- Esquinas -->
+        <item name="shapeCornerSizeSmall">@dimen/radius_chip</item>
+        <item name="shapeCornerSizeMedium">@dimen/radius_button</item>
+        <item name="shapeCornerSizeLarge">@dimen/radius_card</item>
+        <item name="shapeCornerSizeExtraLarge">@dimen/radius_search</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Boticaria.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Boticaria.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Boticaria.Corner.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Boticaria.Corner.ExtraLarge</item>
     </style>
 
     <style name="Theme.Boticaria" parent="Base.Theme.Boticaria" />

@@ -1,93 +1,92 @@
 package dev.yoner.boticaria.ui.prescription;
 
-import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
+import android.provider.MediaStore;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import android.graphics.Color;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+
+import dev.yoner.boticaria.R;
+import dev.yoner.boticaria.data.images.PrescriptionImages;
 import dev.yoner.boticaria.data.model.Prescription;
-import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
 import dev.yoner.boticaria.databinding.DialogPrescriptionConsentBinding;
+import dev.yoner.boticaria.databinding.DialogPrescriptionDetailBinding;
 import dev.yoner.boticaria.databinding.FragmentPrescriptionBinding;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import dev.yoner.boticaria.domain.PrescriptionState;
+import dev.yoner.boticaria.ui.common.Dates;
+import dev.yoner.boticaria.ui.common.Images;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.util.List;
 
+/**
+ * Pantalla de recetas médicas. Permite adjuntar fotos mediante cámara o galería sin pedir
+ * permisos, registrar el consentimiento explícito y consultar o eliminar fórmulas disponibles.
+ */
 public class PrescriptionFragment extends Fragment {
 
-    private static final String TAG = "PrescriptionFragment";
-
     private FragmentPrescriptionBinding binding;
-    private BoticariaViewModel viewModel;
+    private PrescriptionViewModel viewModel;
     private PrescriptionAdapter adapter;
 
-    // Ruta PERMANENTE de la imagen copiada al almacenamiento interno de la app
-    private String savedImagePath = null;
+    @Nullable
+    private AlertDialog consentDialog;
+    @Nullable
+    private DialogPrescriptionConsentBinding consentBinding;
+    @Nullable
+    private String shownConsentPath;
 
-    // Launcher para solicitar permiso de galería
-    private final ActivityResultLauncher<String[]> permissionLauncher =
-        registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-            boolean granted = false;
-            for (Boolean value : result.values()) {
-                if (value) { granted = true; break; }
-            }
-            if (granted) {
-                openGallery();
-            } else {
-                Toast.makeText(getContext(),
-                    "Se necesita permiso para acceder a la galería.",
-                    Toast.LENGTH_LONG).show();
-            }
-        });
+    @Nullable
+    private AlertDialog detailDialog;
+    @Nullable
+    private DialogPrescriptionDetailBinding detailBinding;
+    private long shownDetailId = -1L;
 
-    // Launcher para abrir la galería y obtener la imagen seleccionada
-    private final ActivityResultLauncher<Intent> galleryLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK
-                    && result.getData() != null
-                    && result.getData().getData() != null) {
+    @Nullable
+    private AlertDialog deleteConfirmDialog;
 
-                Uri uri = result.getData().getData();
-                // Copiar inmediatamente la imagen al almacenamiento interno de la app
-                // para que la ruta sea permanente y no expire.
-                String copiedPath = copyImageToInternalStorage(uri);
-                if (copiedPath != null) {
-                    loadImagePreview(copiedPath);
-                } else {
-                    Toast.makeText(getContext(),
-                        "No se pudo cargar la imagen. Intenta de nuevo.",
-                        Toast.LENGTH_SHORT).show();
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null && viewModel != null) {
+                    viewModel.importFromUri(uri);
                 }
-            }
-        });
+            });
+
+    private final ActivityResultLauncher<Uri> takePictureLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), captured -> {
+                if (viewModel != null) {
+                    viewModel.onCameraCaptureResult(Boolean.TRUE.equals(captured));
+                }
+            });
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
         binding = FragmentPrescriptionBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -95,376 +94,374 @@ public class PrescriptionFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel = new ViewModelProvider(requireActivity()).get(BoticariaViewModel.class);
+        viewModel = new ViewModelProvider(this).get(PrescriptionViewModel.class);
+
+        setupAccessibilityHeadings();
         setupRecyclerView();
-        setupGalleryButton();
-        setupUploadButton();
+        setupActions();
         observeViewModel();
-    }
-
-    // ──────────────────────────────────────────
-    //  COPIAR IMAGEN AL ALMACENAMIENTO INTERNO
-    // ──────────────────────────────────────────
-    /**
-     * Copia la imagen seleccionada de la galería al directorio privado de la app.
-     * Esto garantiza que la imagen esté disponible aunque el usuario reinicie el teléfono
-     * o la URI original del proveedor de medios expire.
-     *
-     * @param uri URI del proveedor de medios (content://)
-     * @return Ruta absoluta al archivo copiado, o null si falló la copia.
-     */
-    @Nullable
-    private String copyImageToInternalStorage(Uri uri) {
-        try {
-            // Crear directorio de recetas si no existe
-            File dir = new File(requireContext().getFilesDir(), "prescriptions");
-            if (!dir.exists()) dir.mkdirs();
-
-            // Generar nombre único para el archivo
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
-            File destFile = new File(dir, "rx_" + timestamp + ".jpg");
-
-            // Abrir stream de la URI de contenido
-            InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
-            if (inputStream == null) return null;
-
-            // Decodificar y recomprimir la imagen para optimizar el tamaño en disco
-            Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
-            inputStream.close();
-
-            if (bitmap == null) return null;
-
-            FileOutputStream outputStream = new FileOutputStream(destFile);
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream);
-            outputStream.flush();
-            outputStream.close();
-            bitmap.recycle();
-
-            Log.d(TAG, "Imagen copiada al almacenamiento interno: " + destFile.getAbsolutePath());
-            return destFile.getAbsolutePath();
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error al copiar imagen al almacenamiento interno: " + e.getMessage(), e);
-            return null;
-        }
-    }
-
-    // ──────────────────────────────────────────
-    //  RECYCLER VIEW
-    // ──────────────────────────────────────────
-    private void setupRecyclerView() {
-        adapter = new PrescriptionAdapter(p -> showPrescriptionDetails(p));
-        binding.rvPrescriptionHistory.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.rvPrescriptionHistory.setAdapter(adapter);
-    }
-
-    private void showPrescriptionDetails(Prescription p) {
-        if (getContext() == null) return;
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        dev.yoner.boticaria.databinding.DialogPrescriptionDetailBinding db =
-            dev.yoner.boticaria.databinding.DialogPrescriptionDetailBinding.inflate(getLayoutInflater());
-        dialog.setContentView(db.getRoot());
-
-        // Configurar campos
-        db.txtPrescriptionDetailTitle.setText("Receta #" + p.getId());
-        db.txtPrescriptionDetailDate.setText(p.getUploadDate());
-        db.txtPrescriptionDetailNotes.setText(
-            p.getNotes() != null && !p.getNotes().isEmpty() ? p.getNotes() : "Sin notas adicionales"
-        );
-
-        // Badge de estado
-        db.txtPrescriptionDetailStatus.setText(p.getStatus());
-        if ("Aprobada".equalsIgnoreCase(p.getStatus())) {
-            db.txtPrescriptionDetailStatus.setTextColor(Color.parseColor("#388E3C"));
-            db.txtPrescriptionDetailStatus.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
-        } else if ("Pendiente".equalsIgnoreCase(p.getStatus()) || "Subida".equalsIgnoreCase(p.getStatus())) {
-            db.txtPrescriptionDetailStatus.setTextColor(Color.parseColor("#F57C00"));
-            db.txtPrescriptionDetailStatus.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
-        } else {
-            db.txtPrescriptionDetailStatus.setTextColor(Color.parseColor("#D32F2F"));
-            db.txtPrescriptionDetailStatus.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
-        }
-
-        // Cargar imagen de forma segura, sin crashear si el archivo ya no existe
-        loadPrescriptionImage(p.getImageUrl(), db.imgPrescriptionDetailPreview);
-
-        // Botón Seleccionar
-        db.btnSelectPrescription.setOnClickListener(v -> {
-            viewModel.selectPrescription(p);
-            Toast.makeText(getContext(), "✅ Receta #" + p.getId() + " seleccionada para tu compra.", Toast.LENGTH_SHORT).show();
-            dialog.dismiss();
-        });
-
-        // Botón Eliminar
-        db.btnDeletePrescription.setOnClickListener(v ->
-            new android.app.AlertDialog.Builder(getContext())
-                .setTitle("Eliminar receta")
-                .setMessage("¿Estás seguro de que deseas eliminar esta fórmula médica? Esta acción no se puede deshacer.")
-                .setPositiveButton("Eliminar", (dialogInterface, i) -> {
-                    viewModel.deletePrescription(p, () -> {
-                        if (getActivity() != null) {
-                            getActivity().runOnUiThread(() -> {
-                                Toast.makeText(getContext(), "Receta eliminada exitosamente.", Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
-                            });
-                        }
-                    });
-                })
-                .setNegativeButton("Cancelar", null)
-                .show()
-        );
-
-        // Botón Cerrar
-        db.btnDismissPrescriptionDetail.setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
-    }
-
-    /**
-     * Carga una imagen de receta en un ImageView de forma segura.
-     * Soporta rutas de archivo locales (ruta absoluta que empieza con "/"),
-     * y URIs content:// como fallback. Si ninguna funciona, muestra
-     * un ícono placeholder sin crashear.
-     */
-    private void loadPrescriptionImage(String imageUrl, android.widget.ImageView imageView) {
-        if (imageUrl == null || imageUrl.isEmpty()) {
-            imageView.setImageResource(android.R.drawable.ic_menu_gallery);
-            return;
-        }
-
-        // 1. Ruta de archivo local absoluta (empieza con "/")
-        if (imageUrl.startsWith("/")) {
-            File file = new File(imageUrl);
-            if (file.exists()) {
-                try {
-                    Bitmap bmp = BitmapFactory.decodeFile(imageUrl);
-                    if (bmp != null) {
-                        imageView.setImageBitmap(bmp);
-                        return;
-                    }
-                } catch (Exception e) {
-                    Log.w(TAG, "Error cargando imagen local: " + e.getMessage());
-                }
-            }
-            // El archivo local no existe (ej. después de reinstalar), intentar con URL de red
-            Log.w(TAG, "Archivo local no encontrado: " + imageUrl);
-        }
-
-        // 2. URL de Firebase Storage (https://firebasestorage.googleapis.com/...)
-        //    o cualquier URL http/https — descargar en hilo background
-        if (imageUrl.startsWith("https://") || imageUrl.startsWith("http://")) {
-            imageView.setImageResource(android.R.drawable.ic_menu_gallery); // placeholder temporal
-            new Thread(() -> {
-                try {
-                    java.net.URL url = new java.net.URL(imageUrl);
-                    java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
-                    connection.setDoInput(true);
-                    connection.setConnectTimeout(8000);
-                    connection.setReadTimeout(8000);
-                    connection.connect();
-                    InputStream input = connection.getInputStream();
-                    final Bitmap bmp = BitmapFactory.decodeStream(input);
-                    input.close();
-                    connection.disconnect();
-                    if (bmp != null && getActivity() != null) {
-                        getActivity().runOnUiThread(() -> imageView.setImageBitmap(bmp));
-                    }
-                } catch (Exception e) {
-                    Log.w(TAG, "Error descargando imagen desde URL: " + e.getMessage());
-                }
-            }).start();
-            return;
-        }
-
-        // 3. URI content:// o file:// (esquema antiguo)
-        if (!imageUrl.startsWith("camera_") && !imageUrl.startsWith("gallery_")) {
-            try {
-                Uri uri = Uri.parse(imageUrl);
-                if ("file".equals(uri.getScheme())) {
-                    File file = new File(uri.getPath());
-                    if (file.exists()) {
-                        Bitmap bmp = BitmapFactory.decodeFile(uri.getPath());
-                        if (bmp != null) { imageView.setImageBitmap(bmp); return; }
-                    }
-                } else if ("content".equals(uri.getScheme())) {
-                    try (InputStream is = requireContext().getContentResolver().openInputStream(uri)) {
-                        if (is != null) {
-                            Bitmap bmp = BitmapFactory.decodeStream(is);
-                            if (bmp != null) { imageView.setImageBitmap(bmp); return; }
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "No se pudo cargar imagen desde URI: " + e.getMessage());
-            }
-        }
-
-        // 4. Fallback: placeholder sin crashear
-        imageView.setImageResource(android.R.drawable.ic_menu_gallery);
-        Log.d(TAG, "Imagen no disponible, mostrando placeholder para: " + imageUrl);
-    }
-
-
-    // ──────────────────────────────────────────
-    //  BOTÓN ABRIR GALERÍA
-    // ──────────────────────────────────────────
-    private void setupGalleryButton() {
-        binding.imageContainer.setOnClickListener(v -> requestGalleryPermission());
-        binding.btnSimulateGallery.setOnClickListener(v -> requestGalleryPermission());
-    }
-
-    private void requestGalleryPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_MEDIA_IMAGES)
-                    == PackageManager.PERMISSION_GRANTED) {
-                openGallery();
-            } else {
-                permissionLauncher.launch(new String[]{Manifest.permission.READ_MEDIA_IMAGES});
-            }
-        } else {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
-                    == PackageManager.PERMISSION_GRANTED) {
-                openGallery();
-            } else {
-                permissionLauncher.launch(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE});
-            }
-        }
-    }
-
-    private void openGallery() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("image/*");
-        galleryLauncher.launch(intent);
-    }
-
-    private void loadImagePreview(String filePath) {
-        savedImagePath = filePath;
-
-        try {
-            Bitmap bmp = BitmapFactory.decodeFile(filePath);
-            if (bmp != null) {
-                binding.imgPreview.setImageBitmap(bmp);
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error mostrando preview: " + e.getMessage());
-        }
-
-        binding.imgPreview.setVisibility(View.VISIBLE);
-        binding.placeholderContainer.setVisibility(View.GONE);
-        binding.imgLoadedBadge.setVisibility(View.VISIBLE);
-
-        // Mostrar nombre del archivo
-        File f = new File(filePath);
-        binding.txtImageFileName.setText(f.getName());
-
-        binding.btnUpload.setEnabled(true);
-
-        Toast.makeText(getContext(), "📷 Imagen lista para subir.", Toast.LENGTH_SHORT).show();
-    }
-
-    // ──────────────────────────────────────────
-    //  BOTÓN SUBIR FÓRMULA
-    // ──────────────────────────────────────────
-    private void setupUploadButton() {
-        binding.btnUpload.setOnClickListener(v -> {
-            if (savedImagePath == null) {
-                Toast.makeText(getContext(), "Primero selecciona una imagen de la galería.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (viewModel.getCurrentUser().getValue() == null) {
-                Toast.makeText(getContext(), "Inicia sesión para subir recetas.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            showConsentDialog();
-        });
-    }
-
-    // ──────────────────────────────────────────
-    //  DIÁLOGO LEGAL (Ley 1581 de 2012)
-    // ──────────────────────────────────────────
-    private void showConsentDialog() {
-        if (getContext() == null) return;
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogPrescriptionConsentBinding db = DialogPrescriptionConsentBinding.inflate(getLayoutInflater());
-        dialog.setContentView(db.getRoot());
-
-        db.checkboxConsent.setOnCheckedChangeListener((buttonView, isChecked) ->
-            db.btnConsentAccept.setEnabled(isChecked));
-
-        db.btnConsentDecline.setOnClickListener(v -> dialog.dismiss());
-
-        db.btnConsentAccept.setOnClickListener(v -> {
-            dialog.dismiss();
-            performUpload();
-        });
-
-        dialog.show();
-    }
-
-    // ──────────────────────────────────────────
-    //  SUBIDA REAL
-    // ──────────────────────────────────────────
-    private void performUpload() {
-        if (savedImagePath == null) return;
-
-        String notes = binding.etPrescriptionNotes.getText() != null
-            ? binding.etPrescriptionNotes.getText().toString().trim()
-            : "";
-
-        binding.btnUpload.setEnabled(false);
-        binding.btnSimulateGallery.setEnabled(false);
-        binding.uploadProgressContainer.setVisibility(View.VISIBLE);
-        binding.txtUploadStatus.setText("Guardando fórmula médica...");
-
-        // Guardar la ruta local permanente (NO la URI temporal content://)
-        viewModel.uploadPrescription(savedImagePath, notes, prescription -> {
-            if (getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    binding.uploadProgressContainer.setVisibility(View.GONE);
-                    binding.btnSimulateGallery.setEnabled(true);
-
-                    Toast.makeText(getContext(),
-                        "✅ Fórmula médica guardada (Receta #" + prescription.getId() + ")",
-                        Toast.LENGTH_LONG).show();
-
-                    resetForm();
-                });
-            }
-        });
-    }
-
-    private void resetForm() {
-        savedImagePath = null;
-        binding.imgPreview.setImageDrawable(null);
-        binding.imgPreview.setVisibility(View.GONE);
-        binding.placeholderContainer.setVisibility(View.VISIBLE);
-        binding.imgLoadedBadge.setVisibility(View.GONE);
-        binding.etPrescriptionNotes.setText("");
-        binding.btnUpload.setEnabled(false);
-    }
-
-    // ──────────────────────────────────────────
-    //  OBSERVAR VIEWMODEL
-    // ──────────────────────────────────────────
-    private void observeViewModel() {
-        viewModel.getMyPrescriptions().observe(getViewLifecycleOwner(), prescriptions -> {
-            if (prescriptions != null) {
-                adapter.setPrescriptions(prescriptions);
-                binding.txtNoPrescriptions.setVisibility(
-                    prescriptions.isEmpty() ? View.VISIBLE : View.GONE);
-            }
-        });
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        dismissDeleteConfirmDialog();
+        dismissDetailDialogForViewDestroy();
+        dismissConsentDialogForViewDestroy();
+        if (binding != null) {
+            binding.rvPrescriptions.setAdapter(null);
+        }
+        if (adapter != null) {
+            adapter.release();
+            adapter = null;
+        }
         binding = null;
+    }
+
+    private void setupAccessibilityHeadings() {
+        ViewCompat.setAccessibilityHeading(binding.txtTitle, true);
+        ViewCompat.setAccessibilityHeading(binding.txtAttachHeading, true);
+        ViewCompat.setAccessibilityHeading(binding.txtMyPrescriptionsHeading, true);
+    }
+
+    private void setupRecyclerView() {
+        adapter = new PrescriptionAdapter(
+                item -> viewModel.openDetail(item.getId()),
+                new PrescriptionImages(requireContext())
+        );
+        binding.rvPrescriptions.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvPrescriptions.setAdapter(adapter);
+    }
+
+    private void setupActions() {
+        binding.dropZone.setOnClickListener(v -> launchGalleryPicker());
+        binding.btnGallery.setOnClickListener(v -> launchGalleryPicker());
+        binding.btnTakePhoto.setOnClickListener(v -> startCameraFlow());
+    }
+
+    private void observeViewModel() {
+        viewModel.items().observe(getViewLifecycleOwner(), this::renderItems);
+        viewModel.importing().observe(getViewLifecycleOwner(), importing -> updateBusyUi());
+        viewModel.saving().observe(getViewLifecycleOwner(), saving -> updateBusyUi());
+        viewModel.cameraLaunchRequests().observe(getViewLifecycleOwner(), event -> {
+            Uri uri = event != null ? event.consume() : null;
+            if (uri != null) {
+                launchCameraWithUri(uri);
+            }
+        });
+        viewModel.pendingImport().observe(getViewLifecycleOwner(), this::renderConsentDialog);
+        viewModel.detailItem().observe(getViewLifecycleOwner(), this::renderDetailDialog);
+        viewModel.detailImage().observe(getViewLifecycleOwner(), this::renderDetailImage);
+        viewModel.detailImageLoading().observe(getViewLifecycleOwner(), this::renderDetailImageLoading);
+        viewModel.messages().observe(getViewLifecycleOwner(), event -> {
+            Integer messageRes = event != null ? event.consume() : null;
+            if (messageRes != null) {
+                showSnackbar(messageRes);
+            }
+        });
+    }
+
+    private void renderItems(@Nullable List<PrescriptionItem> items) {
+        if (binding == null || adapter == null) {
+            return;
+        }
+        boolean empty = items == null || items.isEmpty();
+        adapter.submitList(items);
+        binding.rvPrescriptions.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateBusyUi() {
+        if (binding == null) {
+            return;
+        }
+        boolean importing = Boolean.TRUE.equals(viewModel.importing().getValue());
+        boolean saving = Boolean.TRUE.equals(viewModel.saving().getValue());
+        boolean busy = importing || saving;
+
+        binding.dropZone.setEnabled(!busy);
+        binding.btnTakePhoto.setEnabled(!busy);
+        binding.btnGallery.setEnabled(!busy);
+
+        if (importing) {
+            binding.progressContainer.setVisibility(View.VISIBLE);
+            binding.txtProgressStatus.setText(R.string.rx_importing);
+        } else if (saving) {
+            binding.progressContainer.setVisibility(View.VISIBLE);
+            binding.txtProgressStatus.setText(R.string.rx_saving);
+        } else {
+            binding.progressContainer.setVisibility(View.GONE);
+        }
+
+        updateConsentDialogSavingState();
+    }
+
+    private void launchGalleryPicker() {
+        try {
+            pickMediaLauncher.launch(
+                    new PickVisualMediaRequest.Builder()
+                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                            .build()
+            );
+        } catch (ActivityNotFoundException e) {
+            showSnackbar(R.string.rx_image_load_error);
+        }
+    }
+
+    private void startCameraFlow() {
+        Intent captureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (captureIntent.resolveActivity(requireContext().getPackageManager()) == null) {
+            showSnackbar(R.string.rx_no_camera_app);
+            return;
+        }
+        viewModel.requestCameraCapture();
+    }
+
+    private void launchCameraWithUri(@NonNull Uri uri) {
+        try {
+            takePictureLauncher.launch(uri);
+        } catch (ActivityNotFoundException e) {
+            viewModel.cancelPendingCamera();
+            showSnackbar(R.string.rx_no_camera_app);
+        }
+    }
+
+    private void renderConsentDialog(@Nullable PrescriptionViewModel.PendingImport pending) {
+        if (pending == null) {
+            dismissConsentDialogForViewDestroy();
+            return;
+        }
+        if (consentDialog != null
+                && consentDialog.isShowing()
+                && pending.getImagePath().equals(shownConsentPath)) {
+            updateConsentDialogSavingState();
+            return;
+        }
+
+        dismissConsentDialogForViewDestroy();
+        DialogPrescriptionConsentBinding db =
+                DialogPrescriptionConsentBinding.inflate(getLayoutInflater());
+        ViewCompat.setAccessibilityHeading(db.txtConsentTitle, true);
+
+        if (pending.getPreview() != null && !pending.getPreview().isRecycled()) {
+            db.imgConsentPreview.setImageBitmap(pending.getPreview());
+        } else {
+            db.imgConsentPreview.setImageResource(R.drawable.ic_file);
+        }
+
+        db.etTitle.setText(viewModel.getDraftTitle());
+        if (db.etTitle.getText() != null && db.etTitle.getText().length() > 0) {
+            db.etTitle.setSelection(db.etTitle.getText().length());
+        }
+        db.etNotes.setText(viewModel.getDraftNotes());
+        db.checkboxConsent.setChecked(viewModel.isDraftConsent());
+
+        db.etTitle.addTextChangedListener(new SimpleTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                viewModel.setDraftTitle(s != null ? s.toString() : "");
+                if (consentBinding != null) {
+                    consentBinding.btnSave.setEnabled(viewModel.canSavePending());
+                }
+            }
+        });
+
+        db.etNotes.addTextChangedListener(new SimpleTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                viewModel.setDraftNotes(s != null ? s.toString() : "");
+            }
+        });
+
+        db.checkboxConsent.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            viewModel.setDraftConsent(isChecked);
+            if (consentBinding != null) {
+                consentBinding.btnSave.setEnabled(viewModel.canSavePending());
+            }
+        });
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setView(db.getRoot())
+                .create();
+        dialog.setOnCancelListener(d -> viewModel.cancelPendingImport());
+        db.btnCancel.setOnClickListener(v -> dialog.cancel());
+        db.btnSave.setOnClickListener(v -> viewModel.savePendingPrescription());
+
+        consentBinding = db;
+        consentDialog = dialog;
+        shownConsentPath = pending.getImagePath();
+        updateConsentDialogSavingState();
+        dialog.show();
+    }
+
+    private void updateConsentDialogSavingState() {
+        if (consentDialog == null || consentBinding == null) {
+            return;
+        }
+        boolean saving = Boolean.TRUE.equals(viewModel.saving().getValue());
+        consentDialog.setCancelable(!saving);
+        consentBinding.etTitle.setEnabled(!saving);
+        consentBinding.etNotes.setEnabled(!saving);
+        consentBinding.checkboxConsent.setEnabled(!saving);
+        consentBinding.btnCancel.setEnabled(!saving);
+        consentBinding.btnSave.setEnabled(viewModel.canSavePending());
+        consentBinding.savingProgressRow.setVisibility(saving ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderDetailDialog(@Nullable PrescriptionItem item) {
+        if (item == null) {
+            dismissDeleteConfirmDialog();
+            dismissDetailDialogForViewDestroy();
+            return;
+        }
+        if (detailDialog != null && detailDialog.isShowing() && shownDetailId == item.getId()) {
+            if (detailBinding != null) {
+                bindDetailContent(detailBinding, item);
+            }
+            return;
+        }
+
+        dismissDetailDialogForViewDestroy();
+        DialogPrescriptionDetailBinding db =
+                DialogPrescriptionDetailBinding.inflate(getLayoutInflater());
+        ViewCompat.setAccessibilityHeading(db.txtDetailTitle, true);
+        bindDetailContent(db, item);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setView(db.getRoot())
+                .create();
+        dialog.setOnCancelListener(d -> viewModel.closeDetail());
+        db.btnClose.setOnClickListener(v -> dialog.cancel());
+        db.btnDelete.setOnClickListener(v -> confirmDelete(item));
+
+        detailBinding = db;
+        detailDialog = dialog;
+        shownDetailId = item.getId();
+
+        renderDetailImageLoading(viewModel.detailImageLoading().getValue());
+        renderDetailImage(viewModel.detailImage().getValue());
+        dialog.show();
+    }
+
+    private void bindDetailContent(
+            @NonNull DialogPrescriptionDetailBinding db,
+            @NonNull PrescriptionItem item
+    ) {
+        Context context = requireContext();
+        Prescription prescription = item.getPrescription();
+
+        db.txtDetailTitle.setText(PrescriptionAdapter.resolveTitle(context, prescription));
+        db.txtDetailDate.setText(Dates.shortDate(context, prescription.getCreatedAt()));
+        PrescriptionAdapter.applyStateBadge(db.txtDetailState, item);
+
+        String notes = prescription.getNotes();
+        if (notes == null || notes.trim().isEmpty()) {
+            db.txtDetailNotes.setText(R.string.rx_detail_no_notes);
+        } else {
+            db.txtDetailNotes.setText(notes.trim());
+        }
+
+        int drawableRes = Images.drawableId(context, prescription.getImagePath());
+        if (drawableRes != 0) {
+            db.progressDetailImage.setVisibility(View.GONE);
+            db.imgDetailPreview.setImageResource(drawableRes);
+        }
+
+        db.btnDelete.setVisibility(
+                item.getState() == PrescriptionState.AVAILABLE ? View.VISIBLE : View.GONE
+        );
+    }
+
+    private void renderDetailImageLoading(@Nullable Boolean loading) {
+        if (detailBinding == null) {
+            return;
+        }
+        PrescriptionItem current = viewModel.detailItem().getValue();
+        if (current != null && Images.drawableId(requireContext(), current.getPrescription().getImagePath()) != 0) {
+            detailBinding.progressDetailImage.setVisibility(View.GONE);
+            return;
+        }
+        detailBinding.progressDetailImage.setVisibility(
+                Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE
+        );
+    }
+
+    private void renderDetailImage(@Nullable Bitmap bitmap) {
+        if (detailBinding == null) {
+            return;
+        }
+        PrescriptionItem current = viewModel.detailItem().getValue();
+        if (current == null) {
+            return;
+        }
+        if (Images.drawableId(requireContext(), current.getPrescription().getImagePath()) != 0) {
+            return;
+        }
+        if (bitmap != null && !bitmap.isRecycled()) {
+            detailBinding.imgDetailPreview.setImageBitmap(bitmap);
+        } else if (!Boolean.TRUE.equals(viewModel.detailImageLoading().getValue())) {
+            detailBinding.imgDetailPreview.setImageResource(R.drawable.ic_file);
+        }
+    }
+
+    private void confirmDelete(@NonNull PrescriptionItem item) {
+        dismissDeleteConfirmDialog();
+        String title = PrescriptionAdapter.resolveTitle(requireContext(), item.getPrescription());
+        deleteConfirmDialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.rx_delete_confirm_title)
+                .setMessage(getString(R.string.rx_delete_confirm_message, title))
+                .setPositiveButton(R.string.rx_delete, (d, which) ->
+                        viewModel.deletePrescription(item.getId()))
+                .setNegativeButton(R.string.rx_cancel, null)
+                .show();
+    }
+
+    private void dismissConsentDialogForViewDestroy() {
+        if (consentDialog != null) {
+            consentDialog.setOnCancelListener(null);
+            consentDialog.dismiss();
+            consentDialog = null;
+        }
+        consentBinding = null;
+        shownConsentPath = null;
+    }
+
+    private void dismissDetailDialogForViewDestroy() {
+        if (detailDialog != null) {
+            detailDialog.setOnCancelListener(null);
+            detailDialog.dismiss();
+            detailDialog = null;
+        }
+        detailBinding = null;
+        shownDetailId = -1L;
+    }
+
+    private void dismissDeleteConfirmDialog() {
+        if (deleteConfirmDialog != null) {
+            deleteConfirmDialog.dismiss();
+            deleteConfirmDialog = null;
+        }
+    }
+
+    private void showSnackbar(@StringRes int messageRes) {
+        if (binding == null) {
+            return;
+        }
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_SHORT);
+        View bottomNav = requireActivity().findViewById(R.id.bottomNavigation);
+        if (bottomNav != null) {
+            snackbar.setAnchorView(bottomNav);
+        }
+        snackbar.show();
+    }
+
+    private abstract static class SimpleTextWatcher implements TextWatcher {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+        }
     }
 }

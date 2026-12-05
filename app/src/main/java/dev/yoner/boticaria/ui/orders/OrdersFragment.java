@@ -1,44 +1,76 @@
 package dev.yoner.boticaria.ui.orders;
 
-import android.content.res.ColorStateList;
-import android.graphics.Color;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
 
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.DeliveryDriver;
 import dev.yoner.boticaria.data.model.Order;
-import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
-import dev.yoner.boticaria.databinding.DialogDriverDetailBinding;
+import dev.yoner.boticaria.data.model.OrderItem;
+import dev.yoner.boticaria.data.model.Prescription;
 import dev.yoner.boticaria.databinding.DialogOrderDetailBinding;
 import dev.yoner.boticaria.databinding.FragmentOrdersBinding;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import dev.yoner.boticaria.databinding.ViewOrderStepsBinding;
+import dev.yoner.boticaria.domain.Money;
+import dev.yoner.boticaria.domain.OrderStage;
+import dev.yoner.boticaria.domain.OrderStatusSimulator;
+import dev.yoner.boticaria.ui.MainNavigator;
+import dev.yoner.boticaria.ui.common.Dates;
+import dev.yoner.boticaria.ui.common.Images;
 
-import java.text.NumberFormat;
-import java.util.List;
-import java.util.Locale;
-
+/** Pantalla de seguimiento en vivo del pedido activo e historial de pedidos locales. */
 public class OrdersFragment extends Fragment {
 
+    private static final int TOTAL_STEPS = 4;
+
     private FragmentOrdersBinding binding;
-    private BoticariaViewModel viewModel;
+    private OrdersViewModel viewModel;
     private OrderAdapter adapter;
-    private Order currentlyTrackedOrder = null;
-    private List<DeliveryDriver> cachedDrivers = null;
+
+    @Nullable
+    private OrdersViewModel.ActiveOrder currentActiveOrder;
+    @Nullable
+    private List<OrdersViewModel.HistoryOrder> latestHistory;
+    private boolean activeLoaded;
+    private boolean historyLoaded;
+    @Nullable
+    private AlertDialog detailDialog;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         binding = FragmentOrdersBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -47,306 +79,371 @@ public class OrdersFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        viewModel = new ViewModelProvider(requireActivity()).get(BoticariaViewModel.class);
+        viewModel = new ViewModelProvider(this).get(OrdersViewModel.class);
 
-        setupRecyclerView();
+        ViewCompat.setAccessibilityHeading(binding.txtOrdersTitle, true);
+        ViewCompat.setAccessibilityHeading(binding.txtHistoryTitle, true);
+
+        adapter = new OrderAdapter(this::showOrderDetail);
+        binding.rvOrdersHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvOrdersHistory.setAdapter(adapter);
+
+        binding.activeOrderCard.setOnClickListener(v -> {
+            if (currentActiveOrder != null) {
+                showOrderDetail(currentActiveOrder.order());
+            }
+        });
+        binding.btnViewCatalog.setOnClickListener(v -> {
+            if (getActivity() instanceof MainNavigator) {
+                ((MainNavigator) requireActivity()).showTab(R.id.navigation_catalog);
+            }
+        });
+
         observeViewModel();
     }
 
-    private void setupRecyclerView() {
-        adapter = new OrderAdapter(order -> {
-            currentlyTrackedOrder = order;
-            updateTrackingUI();
-            showOrderDetailDialog(order); // Mostrar detalles completos en un bottom sheet
-        });
-        binding.rvOrdersHistory.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.rvOrdersHistory.setAdapter(adapter);
-    }
-
-    private void observeViewModel() {
-        // Cachear lista de domiciliarios para buscar sus nombres rápidamente
-        viewModel.getDrivers().observe(getViewLifecycleOwner(), drivers -> {
-            cachedDrivers = drivers;
-            updateTrackingUI();
-        });
-
-        // Observar pedidos
-        viewModel.getMyOrders().observe(getViewLifecycleOwner(), orders -> {
-            if (orders != null) {
-                adapter.setOrders(orders);
-                
-                // Si no hay orden en seguimiento actualmente, tomar la última realizada
-                if (currentlyTrackedOrder == null && !orders.isEmpty()) {
-                    currentlyTrackedOrder = orders.get(0);
-                } else if (currentlyTrackedOrder != null) {
-                    // Si ya hay una en seguimiento, actualizar sus datos (por ejemplo, si cambió el estado de sync)
-                    for (Order o : orders) {
-                        if (o.getId() == currentlyTrackedOrder.getId()) {
-                            currentlyTrackedOrder = o;
-                            break;
-                        }
-                    }
-                }
-                updateTrackingUI();
-            }
-        });
-    }
-
-    private void updateTrackingUI() {
-        if (currentlyTrackedOrder == null) {
-            binding.trackingCardContent.setVisibility(View.GONE);
-            binding.txtNoTracking.setVisibility(View.VISIBLE);
-            return;
-        }
-
-        binding.trackingCardContent.setVisibility(View.VISIBLE);
-        binding.txtNoTracking.setVisibility(View.GONE);
-
-        // Nro Pedido
-        binding.txtTrackingOrderNum.setText("Pedido #" + currentlyTrackedOrder.getId());
-
-        // Badge Sincronización
-        if (currentlyTrackedOrder.isSynced()) {
-            binding.syncStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
-            binding.imgSyncStatusIcon.setImageResource(android.R.drawable.stat_sys_upload);
-            binding.imgSyncStatusIcon.setImageTintList(ColorStateList.valueOf(Color.parseColor("#2E7D32")));
-            binding.txtSyncStatusText.setText("Sincronizado");
-            binding.txtSyncStatusText.setTextColor(Color.parseColor("#2E7D32"));
-        } else {
-            binding.syncStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
-            binding.imgSyncStatusIcon.setImageResource(android.R.drawable.ic_menu_recent_history);
-            binding.imgSyncStatusIcon.setImageTintList(ColorStateList.valueOf(Color.parseColor("#FF9800")));
-            binding.txtSyncStatusText.setText("Local (Offline)");
-            binding.txtSyncStatusText.setTextColor(Color.parseColor("#FF9800"));
-        }
-
-        // Obtener domiciliario asignado
-        DeliveryDriver driver = getDriverById(currentlyTrackedOrder.getDeliveryDriverId());
-        if (driver != null) {
-            binding.trackingDriverContainer.setVisibility(View.VISIBLE);
-            binding.txtTrackingDriverName.setText(driver.getName());
-
-            // Click para ver detalle del repartidor
-            binding.trackingDriverContainer.setOnClickListener(v -> showDriverDetailDialog(driver));
-
-            // Simular llamada al hacer click en botón teléfono
-            binding.btnCallDriver.setOnClickListener(v ->
-                android.widget.Toast.makeText(getContext(),
-                    "Llamando a " + driver.getName() + " (" + driver.getPhone() + ")...",
-                    android.widget.Toast.LENGTH_LONG).show());
-        } else {
-            binding.trackingDriverContainer.setVisibility(View.GONE);
-        }
-
-        // --- RENDERIZAR LÍNEA DE TIEMPO DE SEGUIMIENTO ---
-        String status = currentlyTrackedOrder.getStatus();
-        
-        // Valores por defecto (grises - inactivos)
-        resetTimelineValues();
-
-        // Aplicar estados en cascada
-        if ("Pendiente".equals(status) || "Preparando".equals(status) || "En camino".equals(status) || "Entregado".equals(status)) {
-            // Paso 1 activo
-            setStepActive(binding.stepCircle1, "✓", "#E51A24");
-        }
-
-        if ("Preparando".equals(status) || "En camino".equals(status) || "Entregado".equals(status)) {
-            // Línea 1-2 activa
-            binding.stepLine1.setBackgroundColor(Color.parseColor("#E51A24"));
-            // Paso 2 activo
-            setStepActive(binding.stepCircle2, "✓", "#E51A24");
-        }
-
-        if ("En camino".equals(status) || "Entregado".equals(status)) {
-            // Línea 2-3 activa
-            binding.stepLine2.setBackgroundColor(Color.parseColor("#E51A24"));
-            // Paso 3 activo
-            setStepActive(binding.stepCircle3, "✓", "#E51A24");
-        }
-
-        if ("Entregado".equals(status)) {
-            // Línea 3-4 activa
-            binding.stepLine3.setBackgroundColor(Color.parseColor("#2E7D32")); // verde completado
-            // Paso 4 activo
-            setStepActive(binding.stepCircle4, "✓", "#2E7D32");
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (viewModel != null) {
+            viewModel.startTicking();
         }
     }
 
-    private void resetTimelineValues() {
-        // Círculos grises
-        setStepInactive(binding.stepCircle1, "1");
-        setStepInactive(binding.stepCircle2, "2");
-        setStepInactive(binding.stepCircle3, "3");
-        setStepInactive(binding.stepCircle4, "4");
-
-        // Líneas grises
-        binding.stepLine1.setBackgroundColor(Color.parseColor("#E0E0E0"));
-        binding.stepLine2.setBackgroundColor(Color.parseColor("#E0E0E0"));
-        binding.stepLine3.setBackgroundColor(Color.parseColor("#E0E0E0"));
-    }
-
-    private void setStepActive(TextView view, String text, String colorHex) {
-        view.setText(text);
-        view.setTextColor(Color.WHITE);
-        view.setBackgroundResource(R.drawable.bg_button_primary);
-        view.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(colorHex)));
-    }
-
-    private void setStepInactive(TextView view, String text) {
-        view.setText(text);
-        view.setTextColor(Color.parseColor("#757575"));
-        view.setBackgroundResource(R.drawable.bg_rounded_card);
-        view.setBackgroundTintList(null);
-    }
-
-    private DeliveryDriver getDriverById(int driverId) {
-        if (cachedDrivers == null || driverId == 0) return null;
-        for (DeliveryDriver d : cachedDrivers) {
-            if (d.getId() == driverId) {
-                return d;
-            }
+    @Override
+    public void onStop() {
+        if (viewModel != null) {
+            viewModel.stopTicking();
         }
-        return null;
-    }
-
-    // ──────────────────────────────────────────
-    // BOTTOM SHEET: Detalle completo del pedido
-    // ──────────────────────────────────────────
-    private void showOrderDetailDialog(Order order) {
-        if (getContext() == null) return;
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogOrderDetailBinding db = DialogOrderDetailBinding.inflate(getLayoutInflater());
-        dialog.setContentView(db.getRoot());
-
-        // Número y fecha
-        db.detailOrderNum.setText("Pedido #" + order.getId());
-        db.detailOrderDate.setText(order.getCreatedAt());
-
-        // Badge estado
-        db.detailOrderStatus.setText(order.getStatus());
-        switch (order.getStatus()) {
-            case "Entregado":
-                db.detailOrderStatus.setTextColor(Color.parseColor("#2E7D32"));
-                db.detailOrderStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
-                break;
-            case "En camino":
-            case "Preparando":
-                db.detailOrderStatus.setTextColor(Color.parseColor("#E65100"));
-                db.detailOrderStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
-                break;
-            default: // Pendiente
-                db.detailOrderStatus.setTextColor(Color.parseColor("#F57C00"));
-                db.detailOrderStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFFDE7")));
-                break;
-        }
-
-        // Dirección
-        String address = order.getAddress();
-        db.detailOrderAddress.setText(
-            (address != null && !address.isEmpty()) ? address : "Dirección no registrada");
-
-        // Domiciliario
-        DeliveryDriver driver = getDriverById(order.getDeliveryDriverId());
-        if (driver != null) {
-            db.detailDriverSection.setVisibility(View.VISIBLE);
-            db.detailDriverName.setText(driver.getName());
-        } else {
-            db.detailDriverSection.setVisibility(View.GONE);
-        }
-
-        // Fórmula médica
-        if (order.getPrescriptionId() > 0) {
-            db.detailPrescriptionSection.setVisibility(View.VISIBLE);
-            db.detailPrescriptionInfo.setText("Adjunta (ID #" + order.getPrescriptionId() + ")");
-        } else {
-            db.detailPrescriptionSection.setVisibility(View.GONE);
-        }
-
-        // Total
-        NumberFormat fmt = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
-        fmt.setMaximumFractionDigits(0);
-        db.detailOrderTotal.setText(fmt.format(order.getTotalPrice()));
-
-        // Método de pago
-        String paymentMethod = order.getPaymentMethod();
-        if (paymentMethod != null && !paymentMethod.isEmpty()) {
-            db.detailPaymentMethod.setText("Contraentrega".equals(paymentMethod)
-                ? "💵 Pago en efectivo al recibir"
-                : "💳 Tarjeta de crédito/débito");
-        } else {
-            db.detailPaymentMethod.setText("💳 Tarjeta de crédito/débito");
-        }
-
-        // Descuento por cupón + Estado de sincronización
-        if (order.getDiscount() > 0) {
-            String discountStr = fmt.format(order.getDiscount());
-            if (order.isSynced()) {
-                db.detailSyncStatus.setText("🏷️ Ahorro: " + discountStr + " | Sincronizado ☁");
-                db.detailSyncStatus.setTextColor(Color.parseColor("#2E7D32"));
-            } else {
-                db.detailSyncStatus.setText("🏷️ Ahorro: " + discountStr + " | Local 📱");
-                db.detailSyncStatus.setTextColor(Color.parseColor("#F57C00"));
-            }
-        } else {
-            // Sincronización
-            if (order.isSynced()) {
-                db.detailSyncStatus.setText("Sincronizado \u2601");
-                db.detailSyncStatus.setTextColor(Color.parseColor("#2E7D32"));
-            } else {
-                db.detailSyncStatus.setText("Guardado localmente \uD83D\uDCF1");
-                db.detailSyncStatus.setTextColor(Color.parseColor("#F57C00"));
-            }
-        }
-
-        db.btnCloseDetail.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-    }
-
-    // ──────────────────────────────────────────
-    // BOTTOM SHEET: Detalle completo del repartidor
-    // ──────────────────────────────────────────
-    private void showDriverDetailDialog(DeliveryDriver driver) {
-        if (getContext() == null) return;
-
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogDriverDetailBinding db = DialogDriverDetailBinding.inflate(getLayoutInflater());
-        dialog.setContentView(db.getRoot());
-
-        // Nombre y estado
-        db.driverDetailName.setText(driver.getName());
-        db.driverDetailPhone.setText(driver.getPhone());
-        db.driverDetailAge.setText(driver.getAge() > 0 ? driver.getAge() + " años" : "No disponible");
-        db.driverDetailVehicleType.setText(driver.getVehicleType() != null && !driver.getVehicleType().isEmpty() ? driver.getVehicleType() : "Motocicleta");
-        db.driverDetailPlate.setText(driver.getVehiclePlate() != null && !driver.getVehiclePlate().isEmpty() ? driver.getVehiclePlate() : "Sin placa");
-
-        // Calificación
-        db.driverDetailRating.setRating(driver.getRating());
-        db.driverDetailRatingText.setText(String.format(java.util.Locale.getDefault(), "%.1f / 5.0", driver.getRating()));
-
-        // Badge de estado con color
-        db.driverDetailStatus.setText(driver.getStatus());
-        if ("Disponible".equals(driver.getStatus())) {
-            db.driverDetailStatus.setTextColor(android.graphics.Color.parseColor("#2E7D32"));
-            db.driverDetailStatus.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.parseColor("#E8F5E9")));
-        } else {
-            db.driverDetailStatus.setTextColor(android.graphics.Color.parseColor("#E65100"));
-            db.driverDetailStatus.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.parseColor("#FFF3E0")));
-        }
-
-        // Botón llamar
-        db.btnDriverCall.setOnClickListener(v ->
-            android.widget.Toast.makeText(getContext(),
-                "Llamando a " + driver.getName() + " (" + driver.getPhone() + ")...",
-                android.widget.Toast.LENGTH_LONG).show());
-
-        db.btnDriverClose.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
+        super.onStop();
     }
 
     @Override
     public void onDestroyView() {
+        if (detailDialog != null) {
+            detailDialog.dismiss();
+            detailDialog = null;
+        }
         super.onDestroyView();
         binding = null;
+    }
+
+    private void observeViewModel() {
+        viewModel.activeOrder().observe(getViewLifecycleOwner(), active -> {
+            activeLoaded = true;
+            currentActiveOrder = active;
+            if (active != null) {
+                renderActiveOrder(active);
+            }
+            updateScreenVisibility();
+        });
+
+        viewModel.history().observe(getViewLifecycleOwner(), history -> {
+            historyLoaded = true;
+            latestHistory = history;
+            adapter.submitList(history);
+            updateScreenVisibility();
+        });
+    }
+
+    private void updateScreenVisibility() {
+        if (binding == null || !activeLoaded || !historyLoaded) {
+            return;
+        }
+        boolean hasActive = currentActiveOrder != null;
+        boolean hasHistory = latestHistory != null && !latestHistory.isEmpty();
+        boolean isEmpty = !hasActive && !hasHistory;
+
+        binding.activeOrderCard.setVisibility(hasActive ? View.VISIBLE : View.GONE);
+        binding.txtHistoryTitle.setVisibility(hasHistory ? View.VISIBLE : View.GONE);
+        binding.rvOrdersHistory.setVisibility(hasHistory ? View.VISIBLE : View.GONE);
+        binding.layoutEmptyOrders.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderActiveOrder(@NonNull OrdersViewModel.ActiveOrder active) {
+        Order order = active.order();
+        OrderStage stage = active.stage();
+        int minutes = active.minutesRemaining();
+
+        binding.txtActiveOrderTitle.setText(getString(R.string.order_number_format, order.getId()));
+        binding.txtActiveEta.setText(getResources().getQuantityString(
+                R.plurals.order_eta_minutes, minutes, minutes));
+        StageLabels.bindBadge(binding.txtActiveStageBadge, stage);
+
+        renderSteps(stage);
+
+        DeliveryDriver driver = active.driver();
+        binding.layoutActiveDriver.setVisibility(View.VISIBLE);
+        bindDriverInfo(requireContext(), binding.imgActiveDriverAvatar, binding.txtActiveDriverInfo, driver);
+        binding.btnCallDriver.setContentDescription(
+                getString(R.string.order_call_driver_cd, driver.getName()));
+        binding.btnCallDriver.setOnClickListener(v -> dialDriver(driver.getPhone()));
+    }
+
+    private void renderSteps(@NonNull OrderStage stage) {
+        ViewOrderStepsBinding steps = binding.orderSteps;
+        int currentStep = stage.stepNumber();
+
+        int colorPrimary = MaterialColors.getColor(
+                steps.getRoot(), androidx.appcompat.R.attr.colorPrimary);
+        int colorOnSurface = MaterialColors.getColor(
+                steps.getRoot(), com.google.android.material.R.attr.colorOnSurface);
+        int colorOnSurfaceVariant = MaterialColors.getColor(
+                steps.getRoot(), com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int colorOutline = MaterialColors.getColor(
+                steps.getRoot(), com.google.android.material.R.attr.colorOutline);
+
+        FrameLayout[] circles = {
+                steps.stepCircle1, steps.stepCircle2, steps.stepCircle3, steps.stepCircle4
+        };
+        ImageView[] checks = {
+                steps.stepCheck1, steps.stepCheck2, steps.stepCheck3, steps.stepCheck4
+        };
+        TextView[] numbers = {
+                steps.stepNumber1, steps.stepNumber2, steps.stepNumber3, steps.stepNumber4
+        };
+        TextView[] labels = {
+                steps.stepLabel1, steps.stepLabel2, steps.stepLabel3, steps.stepLabel4
+        };
+        View[] lines = {steps.stepLine1, steps.stepLine2, steps.stepLine3};
+
+        for (int i = 0; i < circles.length; i++) {
+            int stepNumber = i + 1;
+            if (stepNumber < currentStep) {
+                circles[i].setBackgroundResource(R.drawable.bg_step_done);
+                checks[i].setVisibility(View.VISIBLE);
+                numbers[i].setVisibility(View.GONE);
+                labels[i].setTextColor(colorOnSurface);
+                labels[i].setTypeface(Typeface.DEFAULT);
+            } else if (stepNumber == currentStep) {
+                circles[i].setBackgroundResource(R.drawable.bg_step_current);
+                checks[i].setVisibility(View.GONE);
+                numbers[i].setVisibility(View.VISIBLE);
+                numbers[i].setTextColor(colorPrimary);
+                labels[i].setTextColor(colorOnSurface);
+                labels[i].setTypeface(Typeface.DEFAULT_BOLD);
+            } else {
+                circles[i].setBackgroundResource(R.drawable.bg_step_pending);
+                checks[i].setVisibility(View.GONE);
+                numbers[i].setVisibility(View.VISIBLE);
+                numbers[i].setTextColor(colorOnSurfaceVariant);
+                labels[i].setTextColor(colorOnSurfaceVariant);
+                labels[i].setTypeface(Typeface.DEFAULT);
+            }
+        }
+
+        for (int i = 0; i < lines.length; i++) {
+            lines[i].setBackgroundColor(currentStep > i + 1 ? colorPrimary : colorOutline);
+        }
+
+        String stageLabel = getString(StageLabels.labelRes(stage));
+        steps.getRoot().setContentDescription(getString(
+                R.string.order_steps_content_description, currentStep, TOTAL_STEPS, stageLabel));
+    }
+
+    private void dialDriver(@Nullable String phone) {
+        if (phone == null) {
+            return;
+        }
+        String cleanPhone = phone.replace(" ", "").trim();
+        if (cleanPhone.isEmpty()) {
+            return;
+        }
+        Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + cleanPhone));
+        try {
+            startActivity(dialIntent);
+        } catch (ActivityNotFoundException e) {
+            showBottomMessage(R.string.order_no_dialer);
+        }
+    }
+
+    private void showBottomMessage(@StringRes int messageRes) {
+        if (binding == null || getActivity() == null) {
+            return;
+        }
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_SHORT);
+        View bottomNavigation = requireActivity().findViewById(R.id.bottomNavigation);
+        if (bottomNavigation != null) {
+            snackbar.setAnchorView(bottomNavigation);
+        }
+        snackbar.show();
+    }
+
+    private void showOrderDetail(@NonNull Order order) {
+        if (!isAdded()) {
+            return;
+        }
+        if (detailDialog != null) {
+            detailDialog.dismiss();
+            detailDialog = null;
+        }
+
+        DialogOrderDetailBinding db = DialogOrderDetailBinding.inflate(getLayoutInflater());
+        Context context = requireContext();
+
+        ViewCompat.setAccessibilityHeading(db.detailOrderNumber, true);
+        ViewCompat.setAccessibilityHeading(db.detailProductsHeading, true);
+
+        db.detailOrderNumber.setText(getString(R.string.order_number_format, order.getId()));
+        db.detailOrderDate.setText(Dates.shortDate(context, order.getCreatedAt()));
+        OrderStage stage = OrderStatusSimulator.stageAt(order.getCreatedAt(), viewModel.currentNow());
+        StageLabels.bindBadge(db.detailOrderStage, stage);
+
+        db.detailSubtotal.setText(Money.format(order.getSubtotal()));
+        if (order.getDiscount() > 0L) {
+            db.detailDiscountRow.setVisibility(View.VISIBLE);
+            String coupon = order.getCouponCode();
+            if (coupon != null && !coupon.trim().isEmpty()) {
+                db.detailDiscountLabel.setText(
+                        getString(R.string.order_detail_discount_coupon, coupon));
+            } else {
+                db.detailDiscountLabel.setText(R.string.order_detail_discount);
+            }
+            db.detailDiscountValue.setText(Money.format(-order.getDiscount()));
+        } else {
+            db.detailDiscountRow.setVisibility(View.GONE);
+        }
+
+        if (order.getShipping() <= 0L) {
+            db.detailShippingFreeBadge.setVisibility(View.VISIBLE);
+            db.detailShippingValue.setVisibility(View.GONE);
+        } else {
+            db.detailShippingFreeBadge.setVisibility(View.GONE);
+            db.detailShippingValue.setVisibility(View.VISIBLE);
+            db.detailShippingValue.setText(Money.format(order.getShipping()));
+        }
+        db.detailTotal.setText(Money.format(order.getTotal()));
+
+        if (Order.PAYMENT_CASH.equals(order.getPaymentMethod())) {
+            db.imgDetailPaymentIcon.setImageResource(R.drawable.ic_cash);
+            db.detailPaymentMethod.setText(R.string.order_detail_payment_cash);
+        } else {
+            db.imgDetailPaymentIcon.setImageResource(R.drawable.ic_card_terminal);
+            db.detailPaymentMethod.setText(R.string.order_detail_payment_card_terminal);
+        }
+
+        db.detailAddress.setText(order.getAddress());
+
+        LiveData<List<OrderItem>> itemsLive = viewModel.orderItems(order.getId());
+        Observer<List<OrderItem>> itemsObserver = items ->
+                populateOrderItems(db.detailItemsContainer, items);
+
+        LiveData<DeliveryDriver> driverLive = viewModel.driver(order.getDriverId());
+        Observer<DeliveryDriver> driverObserver = driver -> {
+            if (driver != null) {
+                db.detailDriverRow.setVisibility(View.VISIBLE);
+                bindDriverInfo(context, db.imgDetailDriverAvatar, db.detailDriverName, driver);
+            } else {
+                db.detailDriverRow.setVisibility(View.GONE);
+            }
+        };
+
+        LiveData<Prescription> prescriptionLive = viewModel.prescriptionForOrder(order.getId());
+        Observer<Prescription> prescriptionObserver = prescription -> {
+            if (prescription != null) {
+                db.detailPrescriptionRow.setVisibility(View.VISIBLE);
+                db.detailPrescriptionTitle.setText(prescription.getTitle());
+            } else {
+                db.detailPrescriptionRow.setVisibility(View.GONE);
+            }
+        };
+
+        itemsLive.observe(getViewLifecycleOwner(), itemsObserver);
+        driverLive.observe(getViewLifecycleOwner(), driverObserver);
+        prescriptionLive.observe(getViewLifecycleOwner(), prescriptionObserver);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setView(db.getRoot())
+                .setPositiveButton(R.string.order_detail_close, null)
+                .create();
+        dialog.setOnDismissListener(d -> {
+            itemsLive.removeObserver(itemsObserver);
+            driverLive.removeObserver(driverObserver);
+            prescriptionLive.removeObserver(prescriptionObserver);
+            if (detailDialog == dialog) {
+                detailDialog = null;
+            }
+        });
+        detailDialog = dialog;
+        dialog.show();
+    }
+
+    private void populateOrderItems(@NonNull LinearLayout container,
+                                    @Nullable List<OrderItem> items) {
+        container.removeAllViews();
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        Context context = container.getContext();
+        int spaceXs = getResources().getDimensionPixelSize(R.dimen.space_xs);
+        int spaceSm = getResources().getDimensionPixelSize(R.dimen.space_sm);
+
+        for (int i = 0; i < items.size(); i++) {
+            OrderItem item = items.get(i);
+            long lineTotal = item.getUnitPrice() * item.getQuantity();
+            String leftText = getString(
+                    R.string.order_detail_item_format, item.getQuantity(), item.getProductName());
+            String rightText = Money.format(lineTotal);
+
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.TOP);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            if (i > 0) {
+                rowLp.topMargin = spaceXs;
+            }
+            row.setLayoutParams(rowLp);
+            row.setFocusable(true);
+            ViewCompat.setScreenReaderFocusable(row, true);
+            row.setContentDescription(getString(
+                    R.string.order_detail_item_content_description,
+                    item.getQuantity(),
+                    item.getProductName(),
+                    rightText
+            ));
+
+            TextView nameView = new TextView(context);
+            LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            nameLp.setMarginEnd(spaceSm);
+            nameView.setLayoutParams(nameLp);
+            TextViewCompat.setTextAppearance(nameView, R.style.TextAppearance_Boticaria_Body);
+            nameView.setText(leftText);
+            nameView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+            TextView totalView = new TextView(context);
+            TextViewCompat.setTextAppearance(totalView, R.style.TextAppearance_Boticaria_BodyStrong);
+            totalView.setText(rightText);
+            totalView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+            row.addView(nameView);
+            row.addView(totalView);
+            container.addView(row);
+        }
+    }
+
+    private void bindDriverInfo(@NonNull Context context,
+                                @NonNull ImageView avatarView,
+                                @NonNull TextView infoView,
+                                @NonNull DeliveryDriver driver) {
+        int avatarRes = Images.drawableId(context, driver.getAvatarName());
+        if (avatarRes != 0) {
+            avatarView.setImageResource(avatarRes);
+        } else {
+            avatarView.setImageResource(R.drawable.img_avatar_1);
+        }
+        String vehicle = getString(vehicleLabelRes(driver.getVehicle()));
+        infoView.setText(getString(R.string.order_driver_info_format, driver.getName(), vehicle));
+    }
+
+    @StringRes
+    private static int vehicleLabelRes(@Nullable String vehicle) {
+        if (DeliveryDriver.VEHICLE_BICYCLE.equals(vehicle)) {
+            return R.string.order_vehicle_bicycle;
+        }
+        return R.string.order_vehicle_motorcycle;
     }
 }

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="orders_title">Order tracking</string>
+    <string name="orders_history_title">History</string>
+    <string name="order_number_format">Order #%1$d</string>
+
+    <string name="order_stage_received">Received</string>
+    <string name="order_stage_prepared">Prepared</string>
+    <string name="order_stage_on_the_way">On the way</string>
+    <string name="order_stage_delivered">Delivered</string>
+
+    <plurals name="order_eta_minutes">
+        <item quantity="one">Arrives in about %1$d minute</item>
+        <item quantity="other">Arrives in about %1$d minutes</item>
+    </plurals>
+
+    <string name="order_steps_content_description">Step %1$d of %2$d: %3$s</string>
+    <string name="order_step_num_1" translatable="false">1</string>
+    <string name="order_step_num_2" translatable="false">2</string>
+    <string name="order_step_num_3" translatable="false">3</string>
+    <string name="order_step_num_4" translatable="false">4</string>
+
+    <string name="order_your_driver">Your delivery driver</string>
+    <string name="order_driver_info_format">%1$s · %2$s</string>
+    <string name="order_vehicle_motorcycle">Motorcycle</string>
+    <string name="order_vehicle_bicycle">Bicycle</string>
+    <string name="order_call_driver_default">Call delivery driver</string>
+    <string name="order_call_driver_cd">Call %1$s</string>
+    <string name="order_no_dialer">No phone app is available on this device.</string>
+
+    <string name="order_row_content_description">Order #%1$d, %2$s, %3$s, %4$s</string>
+
+    <string name="orders_empty_title">You have no orders yet</string>
+    <string name="orders_empty_action">Browse catalog</string>
+
+    <string name="order_detail_products">Products</string>
+    <string name="order_detail_item_format">%1$d × %2$s</string>
+    <string name="order_detail_item_content_description">%1$d × %2$s, %3$s</string>
+    <string name="order_detail_subtotal">Subtotal</string>
+    <string name="order_detail_discount">Discount</string>
+    <string name="order_detail_discount_coupon">Discount (%1$s)</string>
+    <string name="order_detail_shipping">Delivery</string>
+    <string name="order_detail_shipping_free">Free</string>
+    <string name="order_detail_total">Total</string>
+    <string name="order_detail_payment_label">Payment method</string>
+    <string name="order_detail_payment_cash">Cash on delivery</string>
+    <string name="order_detail_payment_card_terminal">Card terminal on delivery</string>
+    <string name="order_detail_address_label">Delivery address</string>
+    <string name="order_detail_driver_label">Delivery driver</string>
+    <string name="order_detail_prescription_label">Attached prescription</string>
+    <string name="order_detail_close">Close</string>
+</resources>

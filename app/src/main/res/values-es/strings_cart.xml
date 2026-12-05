@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cart_title">Mi carrito</string>
+    <plurals name="cart_product_count">
+        <item quantity="one">%1$d producto</item>
+        <item quantity="many">%1$d productos</item>
+        <item quantity="other">%1$d productos</item>
+    </plurals>
+
+    <string name="cart_unit_price">%1$s c/u</string>
+    <string name="cart_rx_badge">Fórmula</string>
+    <string name="cart_decrease_quantity_default">Disminuir cantidad</string>
+    <string name="cart_increase_quantity_default">Aumentar cantidad</string>
+    <string name="cart_decrease_quantity">Quitar uno de %1$s</string>
+    <string name="cart_increase_quantity">Agregar uno de %1$s</string>
+    <string name="cart_line_cd">%1$s, %2$d a %3$s, total %4$s</string>
+
+    <string name="cart_rx_required_title">Tu pedido necesita fórmula médica</string>
+    <string name="cart_rx_select_label">Fórmula médica</string>
+    <string name="cart_rx_item_format">%1$s · %2$s</string>
+    <string name="cart_rx_empty">No tienes fórmulas disponibles</string>
+    <string name="cart_rx_upload_action">Subir fórmula</string>
+
+    <string name="cart_drivers_title">Elige tu domiciliario</string>
+    <string name="cart_drivers_subtitle">Todos están disponibles ahora</string>
+    <string name="cart_vehicle_motorcycle">Moto</string>
+    <string name="cart_vehicle_bicycle">Bicicleta</string>
+    <string name="cart_driver_card_cd">%1$s, calificación %2$s, %3$s</string>
+    <string name="cart_driver_card_selected_cd">%1$s, calificación %2$s, %3$s, seleccionado</string>
+
+    <string name="cart_payment_title">Método de pago</string>
+    <string name="cart_payment_cash">Efectivo</string>
+    <string name="cart_payment_card_terminal">Datáfono</string>
+    <string name="cart_payment_note">Pagas al recibir. Nunca te pedimos datos de tarjeta.</string>
+
+    <string name="cart_coupon_title">Cupón de descuento</string>
+    <string name="cart_coupon_hint">Código</string>
+    <string name="cart_coupon_apply">Aplicar</string>
+    <string name="cart_coupon_remove">Quitar</string>
+    <string name="cart_coupon_applied">Descuento del %1$d %% aplicado</string>
+    <string name="cart_coupon_invalid">Este cupón no existe</string>
+
+    <string name="cart_address_hint">Dirección de entrega</string>
+
+    <string name="cart_summary_subtotal">Subtotal</string>
+    <string name="cart_summary_shipping">Domicilio</string>
+    <string name="cart_shipping_free">Gratis</string>
+    <string name="cart_free_shipping_hint">Envío gratis desde 3 productos</string>
+    <string name="cart_discount_label">Descuento (%1$s)</string>
+
+    <string name="cart_total_label">Total a pagar</string>
+    <string name="cart_place_order">Realizar pedido</string>
+    <string name="cart_placing_order">Realizando pedido…</string>
+    <plurals name="cart_order_placed">
+        <item quantity="one">Pedido #%1$d recibido</item>
+        <item quantity="many">Pedido #%1$d recibido</item>
+        <item quantity="other">Pedido #%1$d recibido</item>
+    </plurals>
+
+    <string name="cart_empty_title">Tu carrito está vacío</string>
+    <string name="cart_empty_subtitle">Agrega productos desde el catálogo</string>
+    <string name="cart_empty_action">Ver catálogo</string>
+</resources>

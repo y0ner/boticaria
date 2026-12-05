@@ -1,223 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/white">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingStart="@dimen/space_xl"
+        android:paddingTop="@dimen/space_xl"
+        android:paddingEnd="@dimen/space_xl"
+        android:paddingBottom="@dimen/space_lg">
 
-        <!-- Drag Handle -->
-        <View
-            android:layout_width="40dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="20dp"
-            android:background="#E0E0E0" />
-
-        <!-- Title & Status Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="20dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/txtPrescriptionDetailTitle"
-                android:layout_width="wrap_content"
+                android:id="@+id/txtDetailTitle"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Fórmula Médica"
-                android:textColor="#1A1A2E"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="6dp" />
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.Boticaria.Title"
+                tools:targetApi="p"
+                tools:text="Control de tensión" />
 
             <TextView
-                android:id="@+id/txtPrescriptionDetailStatus"
+                android:id="@+id/txtDetailState"
+                style="@style/Widget.Boticaria.Badge.Success"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Aprobada"
-                android:textColor="#2E7D32"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="@drawable/bg_badge_online"
-                android:backgroundTint="#E8F5E9"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="5dp" />
+                android:layout_marginStart="@dimen/space_sm"
+                tools:text="Disponible" />
         </LinearLayout>
 
-        <!-- Divider -->
-        <View
+        <TextView
+            android:id="@+id/txtDetailDate"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F0F0F0"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+            tools:text="28 nov 2026" />
 
-        <!-- Preview Image Card -->
-        <androidx.cardview.widget.CardView
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
-            
-            <ImageView
-                android:id="@+id/imgPrescriptionDetailPreview"
+            android:layout_height="@dimen/illustration_detail"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_illustration">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgDetailPreview"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:src="@android:drawable/ic_menu_gallery"
-                android:contentDescription="Vista previa de fórmula médica" />
-        </androidx.cardview.widget.CardView>
+                android:contentDescription="@string/rx_detail_image_cd"
+                android:scaleType="fitCenter"
+                app:shapeAppearance="@style/ShapeAppearance.Boticaria.Corner.Medium" />
 
-        <!-- Upload Date Info -->
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progressDetailImage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorSize="@dimen/icon_lg"
+                app:trackThickness="@dimen/step_line" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:text="@string/rx_detail_notes_label"
+            android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
+
+        <TextView
+            android:id="@+id/txtDetailNotes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.Boticaria.Body"
+            android:textColor="?attr/textColorSecondaryStrong"
+            tools:text="Sin notas adicionales" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="14dp">
+            android:layout_marginTop="@dimen/space_xl"
+            android:gravity="end"
+            android:orientation="horizontal">
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#E3F2FD"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="14dp">
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@android:drawable/ic_menu_my_calendar"
-                    app:tint="#1565C0"
-                    android:contentDescription="Fecha de subida" />
-            </androidx.cardview.widget.CardView>
-
-            <LinearLayout 
-                android:layout_width="0dp" 
-                android:layout_height="wrap_content" 
-                android:layout_weight="1" 
-                android:orientation="vertical">
-                <TextView 
-                    android:layout_width="wrap_content" 
-                    android:layout_height="wrap_content" 
-                    android:text="Fecha de Registro" 
-                    android:textColor="#9E9E9E" 
-                    android:textSize="11sp" />
-                <TextView 
-                    android:id="@+id/txtPrescriptionDetailDate" 
-                    android:layout_width="wrap_content" 
-                    android:layout_height="wrap_content" 
-                    android:text="2026-06-17" 
-                    android:textColor="#1A1A2E" 
-                    android:textSize="14sp" 
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Notes Info -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="24dp">
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#F3E5F5"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="14dp">
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@android:drawable/ic_menu_edit"
-                    app:tint="#6A1B9A"
-                    android:contentDescription="Notas de fórmula" />
-            </androidx.cardview.widget.CardView>
-
-            <LinearLayout 
-                android:layout_width="0dp" 
-                android:layout_height="wrap_content" 
-                android:layout_weight="1" 
-                android:orientation="vertical">
-                <TextView 
-                    android:layout_width="wrap_content" 
-                    android:layout_height="wrap_content" 
-                    android:text="Notas Adicionales" 
-                    android:textColor="#9E9E9E" 
-                    android:textSize="11sp" />
-                <TextView 
-                    android:id="@+id/txtPrescriptionDetailNotes" 
-                    android:layout_width="match_parent" 
-                    android:layout_height="wrap_content" 
-                    android:text="Sin notas adicionales" 
-                    android:textColor="#1A1A2E" 
-                    android:textSize="14sp" 
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Action Buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
-
-            <!-- Select for Purchase Button -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSelectPrescription"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="Seleccionar para mi compra"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:backgroundTint="@color/red_primary"
-                android:textColor="@color/white"
-                app:cornerRadius="10dp"
-                android:layout_marginBottom="10dp" />
+                android:id="@+id/btnDelete"
+                style="@style/Widget.Boticaria.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:text="@string/rx_delete"
+                android:textColor="?attr/colorError"
+                android:visibility="gone"
+                app:icon="@drawable/ic_delete"
+                app:iconTint="?attr/colorError"
+                app:strokeColor="?attr/colorError"
+                tools:visibility="visible" />
 
-            <!-- Delete Button -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeletePrescription"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="🗑️  Eliminar Receta"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#D32F2F"
-                app:strokeColor="#D32F2F"
-                app:strokeWidth="1.5dp"
-                app:cornerRadius="10dp"
-                android:layout_marginBottom="10dp" />
-
-            <!-- Close Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDismissPrescriptionDetail"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="Cerrar"
-                android:textColor="@color/gray_text_muted"
-                android:textSize="14sp" />
+                android:id="@+id/btnClose"
+                style="@style/Widget.Boticaria.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rx_close" />
         </LinearLayout>
-
     </LinearLayout>
 </ScrollView>

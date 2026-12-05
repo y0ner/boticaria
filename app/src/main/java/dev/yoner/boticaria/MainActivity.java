@@ -1,162 +1,263 @@
 package dev.yoner.boticaria;
 
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.res.Configuration;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Toast;
+import android.view.ViewGroup;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
-import androidx.lifecycle.ViewModelProvider;
 
-import dev.yoner.boticaria.data.viewmodel.BoticariaViewModel;
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.color.MaterialColors;
+
 import dev.yoner.boticaria.databinding.ActivityMainBinding;
+import dev.yoner.boticaria.ui.MainNavigator;
 import dev.yoner.boticaria.ui.auth.AuthActivity;
 import dev.yoner.boticaria.ui.cart.CartFragment;
 import dev.yoner.boticaria.ui.catalog.CatalogFragment;
+import dev.yoner.boticaria.ui.catalog.ProductDetailFragment;
 import dev.yoner.boticaria.ui.orders.OrdersFragment;
 import dev.yoner.boticaria.ui.prescription.PrescriptionFragment;
 import dev.yoner.boticaria.ui.profile.ProfileFragment;
 
-public class MainActivity extends AppCompatActivity {
+/** Actividad principal con las 5 pestañas inferiores, borde a borde y navegación centralizada. */
+public class MainActivity extends AppCompatActivity implements MainNavigator {
 
     private ActivityMainBinding binding;
-    private BoticariaViewModel viewModel;
-    private final android.os.Handler bannerHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private boolean isFirstTime = true;
+    private OnBackPressedCallback backPressedCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        binding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
 
-        viewModel = new ViewModelProvider(this).get(BoticariaViewModel.class);
-
-        // 1. Verificar Sesión de Usuario
-        if (viewModel.getCurrentUser().getValue() == null) {
+        if (!BoticariaApp.from(this).repository().hasSession()) {
             redirectToAuth();
             return;
         }
 
-        // 2. Configurar Navegación por Pestañas
-        setupNavigation();
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // 3. Monitorear e Integrar Banner de Conexión
-        setupConnectionBanner();
+        setupSystemBars();
+        setupWindowInsets();
+        setupNavigation(savedInstanceState);
+        setupBackNavigation();
+        observeCartBadge();
     }
 
-    private void setupNavigation() {
-        // Cargar por defecto el fragmento de Catálogo
-        loadFragment(new CatalogFragment());
-
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            Fragment fragment = null;
-            int itemId = item.getItemId();
-
-            if (itemId == R.id.navigation_catalog) {
-                fragment = new CatalogFragment();
-            } else if (itemId == R.id.navigation_prescription) {
-                fragment = new PrescriptionFragment();
-            } else if (itemId == R.id.navigation_cart) {
-                fragment = new CartFragment();
-            } else if (itemId == R.id.navigation_orders) {
-                fragment = new OrdersFragment();
-            } else if (itemId == R.id.navigation_profile) {
-                fragment = new ProfileFragment();
-            }
-
-            return loadFragment(fragment);
-        });
-    }
-
-    private boolean loadFragment(Fragment fragment) {
-        if (fragment != null) {
-            FragmentManager fm = getSupportFragmentManager();
-            FragmentTransaction ft = fm.beginTransaction();
-            ft.replace(R.id.fragmentContainer, fragment);
-            ft.commit();
-            return true;
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null) {
+            updateBackCallback(binding.bottomNavigation.getSelectedItemId());
         }
-        return false;
     }
 
-    private void setupConnectionBanner() {
-        // Observar estado de conexión real/simulado
-        viewModel.getNetworkStatus().observe(this, isOnline -> {
-            bannerHandler.removeCallbacksAndMessages(null); // Cancelar cualquier ocultamiento programado previo
-            binding.connectionBannerCard.animate().cancel(); // Detener animaciones en curso para evitar conflictos de visibilidad
+    @Override
+    public void showTab(@IdRes int tabId) {
+        if (binding != null) {
+            binding.bottomNavigation.setSelectedItemId(tabId);
+        }
+    }
 
-            if (isOnline != null && isOnline) {
-                // ─── MODO EN LÍNEA ───
-                // Configurar banner de reconexión (verde)
-                binding.connectionBannerCard.setCardBackgroundColor(Color.parseColor("#E8F5E9"));
-                binding.connectionIndicatorDot.setBackgroundResource(R.drawable.bg_badge_online);
-                binding.connectionIndicatorDot.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-                binding.connectionIndicatorDot.clearAnimation();
-                binding.connectionStatusText.setText("Conexión Restaurada • Sincronización Activa");
-                binding.connectionStatusText.setTextColor(Color.parseColor("#2E7D32"));
-                binding.syncProgressBar.setVisibility(View.GONE);
+    @Override
+    public void showProductDetail(long productId) {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) {
+            return;
+        }
+        fm.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, ProductDetailFragment.newInstance(productId))
+                .addToBackStack(null)
+                .commit();
+    }
 
-                if (isFirstTime) {
-                    // Primera vez en línea: ocultar sin mostrar
-                    isFirstTime = false;
-                    binding.connectionBannerCard.setVisibility(View.GONE);
-                } else {
-                    // Venía de offline: mostrar banner verde 3 segundos y desvanecer
-                    binding.connectionBannerCard.setVisibility(View.VISIBLE);
-                    binding.connectionBannerCard.setAlpha(1.0f);
-                    bannerHandler.postDelayed(() -> {
-                        binding.connectionBannerCard.animate()
-                            .alpha(0f)
-                            .setDuration(500)
-                            .withEndAction(() -> binding.connectionBannerCard.setVisibility(View.GONE))
-                            .start();
-                    }, 3000);
+    private void setupSystemBars() {
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(!isDarkTheme());
+        }
+    }
+
+    private void setupWindowInsets() {
+        int scrimColorAttr = isDarkTheme()
+                ? android.R.attr.colorBackground
+                : androidx.appcompat.R.attr.colorPrimary;
+        int scrimColor = MaterialColors.getColor(binding.statusBarScrim, scrimColorAttr);
+        binding.statusBarScrim.setBackgroundColor(scrimColor);
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (view, windowInsets) -> {
+            Insets systemBars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+
+            ViewGroup.LayoutParams scrimParams = binding.statusBarScrim.getLayoutParams();
+            if (scrimParams.height != systemBars.top) {
+                scrimParams.height = systemBars.top;
+                binding.statusBarScrim.setLayoutParams(scrimParams);
+            }
+
+            binding.bottomNavigation.setPadding(
+                    systemBars.left,
+                    0,
+                    systemBars.right,
+                    navBars.bottom
+            );
+
+            int bottomBarHeight = binding.bottomNavigation.getHeight();
+            int containerBottom = Math.max(0, ime.bottom - bottomBarHeight);
+            binding.fragmentContainer.setPadding(
+                    systemBars.left,
+                    0,
+                    systemBars.right,
+                    containerBottom
+            );
+
+            if (ime.bottom > 0 && bottomBarHeight == 0) {
+                binding.bottomNavigation.post(() -> ViewCompat.requestApplyInsets(binding.main));
+            }
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
+
+    private void setupNavigation(Bundle savedInstanceState) {
+        binding.bottomNavigation.setOnItemSelectedListener(item -> {
+            Fragment fragment = fragmentForTab(item.getItemId());
+            if (fragment == null) {
+                return false;
+            }
+            replaceRootFragment(fragment);
+            updateBackCallback(item.getItemId());
+            return true;
+        });
+
+        binding.bottomNavigation.setOnItemReselectedListener(item -> {
+            clearBackStack();
+            updateBackCallback(item.getItemId());
+        });
+
+        if (savedInstanceState == null) {
+            replaceRootFragment(new CatalogFragment());
+        }
+    }
+
+    private void setupBackNavigation() {
+        FragmentManager fm = getSupportFragmentManager();
+        backPressedCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (fm.getBackStackEntryCount() > 0) {
+                    if (!fm.isStateSaved()) {
+                        fm.popBackStack();
+                    }
+                    return;
                 }
-            } else {
-                // ─── MODO SIN CONEXIÓN ───
-                isFirstTime = false;
-
-                // Mostrar banner de desconexión (rojo) y auto-ocultar en 4 segundos
-                binding.connectionBannerCard.setVisibility(View.VISIBLE);
-                binding.connectionBannerCard.setAlpha(1.0f);
-                binding.connectionBannerCard.setCardBackgroundColor(Color.parseColor("#FFEBEE"));
-                binding.connectionIndicatorDot.setBackgroundResource(R.drawable.bg_badge_offline);
-                binding.connectionIndicatorDot.setBackgroundTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#F44336")));
-                binding.connectionStatusText.setText("Sin Conexión • Guardando Localmente");
-                binding.connectionStatusText.setTextColor(Color.parseColor("#C62828"));
-                binding.syncProgressBar.setVisibility(View.VISIBLE);
-                binding.syncProgressBar.setIndeterminateTintList(
-                    android.content.res.ColorStateList.valueOf(Color.parseColor("#C62828")));
-
-                // Pulso animado en el indicador rojo
-                android.view.animation.AlphaAnimation pulse = new android.view.animation.AlphaAnimation(0.3f, 1.0f);
-                pulse.setDuration(900);
-                pulse.setRepeatMode(android.view.animation.Animation.REVERSE);
-                pulse.setRepeatCount(android.view.animation.Animation.INFINITE);
-                binding.connectionIndicatorDot.startAnimation(pulse);
-
-                // Auto-ocultar el banner offline en 4 segundos (igual que el online)
-                bannerHandler.postDelayed(() -> {
-                    binding.connectionBannerCard.animate()
-                        .alpha(0f)
-                        .setDuration(500)
-                        .withEndAction(() -> binding.connectionBannerCard.setVisibility(View.GONE))
-                        .start();
-                }, 4000);
+                if (binding.bottomNavigation.getSelectedItemId() != R.id.navigation_catalog) {
+                    showTab(R.id.navigation_catalog);
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backPressedCallback);
+        fm.addOnBackStackChangedListener(() -> {
+            if (binding != null) {
+                updateBackCallback(binding.bottomNavigation.getSelectedItemId());
             }
         });
+        updateBackCallback(binding.bottomNavigation.getSelectedItemId());
+    }
+
+    private void observeCartBadge() {
+        BoticariaApp.from(this).cart().unitCount().observe(this, count -> {
+            int units = count == null ? 0 : count;
+            if (units <= 0) {
+                binding.bottomNavigation.removeBadge(R.id.navigation_cart);
+                return;
+            }
+            BadgeDrawable badge = binding.bottomNavigation.getOrCreateBadge(R.id.navigation_cart);
+            badge.setBackgroundColor(MaterialColors.getColor(
+                    binding.bottomNavigation, androidx.appcompat.R.attr.colorPrimary));
+            badge.setBadgeTextColor(MaterialColors.getColor(
+                    binding.bottomNavigation, com.google.android.material.R.attr.colorOnPrimary));
+            badge.setContentDescriptionQuantityStringsResource(R.plurals.cart_badge_description);
+            badge.setNumber(units);
+            badge.setVisible(true);
+        });
+    }
+
+    private Fragment fragmentForTab(@IdRes int itemId) {
+        if (itemId == R.id.navigation_catalog) {
+            return new CatalogFragment();
+        }
+        if (itemId == R.id.navigation_prescriptions) {
+            return new PrescriptionFragment();
+        }
+        if (itemId == R.id.navigation_cart) {
+            return new CartFragment();
+        }
+        if (itemId == R.id.navigation_orders) {
+            return new OrdersFragment();
+        }
+        if (itemId == R.id.navigation_profile) {
+            return new ProfileFragment();
+        }
+        return null;
+    }
+
+    private void replaceRootFragment(Fragment fragment) {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) {
+            return;
+        }
+        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainer, fragment)
+                .commit();
+    }
+
+    private void clearBackStack() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (!fm.isStateSaved()) {
+            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
+    }
+
+    private void updateBackCallback(@IdRes int selectedTabId) {
+        if (backPressedCallback == null) {
+            return;
+        }
+        boolean hasBackStack = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        boolean notOnCatalog = selectedTabId != R.id.navigation_catalog;
+        backPressedCallback.setEnabled(hasBackStack || notOnCatalog);
+    }
+
+    private boolean isDarkTheme() {
+        int nightModeFlags = getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private void redirectToAuth() {
-        Intent intent = new Intent(MainActivity.this, AuthActivity.class);
-        startActivity(intent);
+        startActivity(new Intent(MainActivity.this, AuthActivity.class));
         finish();
     }
 }

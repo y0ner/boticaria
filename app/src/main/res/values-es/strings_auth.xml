@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_tagline">Tu droguería de barrio, en el celular</string>
+    <string name="auth_title_login">Ingresar</string>
+    <string name="auth_title_register">Crear cuenta</string>
+    <string name="auth_hint_name">Nombre completo</string>
+    <string name="auth_hint_email">Correo electrónico</string>
+    <string name="auth_hint_phone">Teléfono</string>
+    <string name="auth_hint_address">Dirección de envío</string>
+    <string name="auth_hint_password">Contraseña</string>
+    <string name="auth_password_helper">Mínimo 8 caracteres</string>
+    <string name="auth_action_login">Iniciar sesión</string>
+    <string name="auth_action_register">Crear cuenta</string>
+    <string name="auth_action_demo">Entrar con la cuenta demo</string>
+    <string name="auth_switch_to_register">¿No tienes cuenta? Regístrate</string>
+    <string name="auth_switch_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="auth_demo_notice">App de demostración: los pedidos no se envían a ninguna droguería real.</string>
+    <string name="auth_loading">Cargando…</string>
+</resources>

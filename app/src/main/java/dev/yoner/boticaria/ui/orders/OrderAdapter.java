@@ -1,38 +1,51 @@
 package dev.yoner.boticaria.ui.orders;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import dev.yoner.boticaria.R;
 import dev.yoner.boticaria.data.model.Order;
 import dev.yoner.boticaria.databinding.ItemOrderBinding;
+import dev.yoner.boticaria.domain.Money;
+import dev.yoner.boticaria.domain.OrderStage;
+import dev.yoner.boticaria.ui.common.Dates;
 
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+/** Adaptador del historial de pedidos basado en {@link ListAdapter} y {@link DiffUtil}. */
+public class OrderAdapter extends ListAdapter<OrdersViewModel.HistoryOrder, OrderAdapter.ViewHolder> {
 
-public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> {
+    private static final DiffUtil.ItemCallback<OrdersViewModel.HistoryOrder> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<OrdersViewModel.HistoryOrder>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull OrdersViewModel.HistoryOrder oldItem,
+                                               @NonNull OrdersViewModel.HistoryOrder newItem) {
+                    return oldItem.order().getId() == newItem.order().getId();
+                }
 
-    private List<Order> orders = new ArrayList<>();
+                @Override
+                public boolean areContentsTheSame(@NonNull OrdersViewModel.HistoryOrder oldItem,
+                                                  @NonNull OrdersViewModel.HistoryOrder newItem) {
+                    return oldItem.equals(newItem);
+                }
+            };
+
     private final OnOrderClickListener listener;
 
+    /** Listener invocado al tocar una fila del historial. */
     public interface OnOrderClickListener {
-        void onOrderClick(Order order);
+        void onOrderClick(@NonNull Order order);
     }
 
-    public OrderAdapter(OnOrderClickListener listener) {
+    /** Crea el adaptador con el manejador de selección de pedidos. */
+    public OrderAdapter(@Nullable OnOrderClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
-    }
-
-    public void setOrders(List<Order> orders) {
-        this.orders = orders;
-        notifyDataSetChanged();
     }
 
     @NonNull
@@ -45,63 +58,40 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Order order = orders.get(position);
-        holder.bind(order, listener);
+        holder.bind(getItem(position), listener);
     }
 
-    @Override
-    public int getItemCount() {
-        return orders.size();
-    }
-
+    /** ViewHolder de cada tarjeta del historial de pedidos. */
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemOrderBinding binding;
 
-        public ViewHolder(ItemOrderBinding binding) {
+        ViewHolder(@NonNull ItemOrderBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }
 
-        public void bind(Order order, OnOrderClickListener listener) {
-            binding.txtOrderNum.setText("Pedido #" + order.getId());
-            binding.txtOrderDate.setText(order.getCreatedAt());
+        void bind(@NonNull OrdersViewModel.HistoryOrder item, @Nullable OnOrderClickListener listener) {
+            Context context = itemView.getContext();
+            Order order = item.order();
+            OrderStage stage = item.stage();
 
-            // Formato de moneda
-            NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
-            format.setMaximumFractionDigits(0);
-            binding.txtOrderPrice.setText(format.format(order.getTotalPrice()));
+            String numberText = context.getString(R.string.order_number_format, order.getId());
+            String dateText = Dates.shortDate(context, order.getCreatedAt());
+            String totalText = Money.format(order.getTotal());
+            String stageText = context.getString(StageLabels.labelRes(stage));
 
-            // Estado de sincronización
-            if (order.isSynced()) {
-                binding.imgOrderSync.setImageResource(android.R.drawable.stat_sys_upload);
-                binding.imgOrderSync.setImageTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-            } else {
-                binding.imgOrderSync.setImageResource(android.R.drawable.ic_menu_recent_history);
-                binding.imgOrderSync.setImageTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FF9800")));
-            }
+            binding.txtOrderNumber.setText(numberText);
+            binding.txtOrderDate.setText(dateText);
+            binding.txtOrderTotal.setText(totalText);
+            StageLabels.bindBadge(binding.txtOrderStage, stage);
 
-            // Estado del pedido
-            binding.txtOrderStatus.setText(order.getStatus());
-            switch (order.getStatus()) {
-                case "Pendiente":
-                    binding.txtOrderStatus.setTextColor(Color.parseColor("#FF9800"));
-                    binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_offline);
-                    binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FFF3E0")));
-                    break;
-                case "Preparando":
-                case "En camino":
-                    binding.txtOrderStatus.setTextColor(Color.parseColor("#F57C00"));
-                    binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_offline);
-                    binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#FFFDE7")));
-                    break;
-                case "Entregado":
-                    binding.txtOrderStatus.setTextColor(Color.parseColor("#2E7D32"));
-                    binding.txtOrderStatus.setBackgroundResource(R.drawable.bg_badge_online);
-                    binding.txtOrderStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
-                    break;
-            }
-
-            // Click para cargar en la sección de rastreo superior
+            itemView.setContentDescription(context.getString(
+                    R.string.order_row_content_description,
+                    order.getId(),
+                    dateText,
+                    totalText,
+                    stageText
+            ));
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onOrderClick(order);

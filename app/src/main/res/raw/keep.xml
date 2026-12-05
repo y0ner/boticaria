@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conserva las ilustraciones cargadas por nombre mediante getIdentifier en Images.drawableId. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/img_prod_*,@drawable/img_avatar_*,@drawable/img_rx_demo_*" />

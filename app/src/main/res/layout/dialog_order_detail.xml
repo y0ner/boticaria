@@ -1,363 +1,419 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/white">
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingStart="@dimen/space_xl"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_xl"
+        android:paddingBottom="@dimen/space_sm">
 
-        <!-- Drag Handle -->
-        <View
-            android:layout_width="40dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="16dp"
-            android:background="#E0E0E0"
-            android:backgroundTintMode="src_in" />
-
-        <!-- Header: Pedido # y Estado -->
+        <!-- Cabecera: número de pedido, fecha y etapa -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="4dp">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/detailOrderNum"
+                    android:id="@+id/detailOrderNumber"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pedido #1001"
-                    android:textColor="#1A1A2E"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Title"
+                    tools:targetApi="p"
+                    tools:text="Pedido #1038" />
 
                 <TextView
                     android:id="@+id/detailOrderDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2026-06-04 18:32"
-                    android:textColor="#9E9E9E"
-                    android:textSize="12sp"
-                    android:layout_marginTop="2dp" />
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+                    tools:text="21 nov 2026" />
             </LinearLayout>
 
-            <!-- Badge Estado -->
             <TextView
-                android:id="@+id/detailOrderStatus"
+                android:id="@+id/detailOrderStage"
+                style="@style/Widget.Boticaria.Badge.Success"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Entregado"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:background="@drawable/bg_badge_online" />
+                tools:text="Entregado" />
         </LinearLayout>
 
-        <!-- Divider -->
         <View
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F0F0F0"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="@dimen/stroke_thin"
+            android:layout_marginTop="@dimen/space_lg"
+            android:layout_marginBottom="@dimen/space_lg"
+            android:background="?attr/colorOutline" />
 
-        <!-- Sección Dirección -->
+        <!-- Líneas de productos -->
+        <TextView
+            android:id="@+id/detailProductsHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/order_detail_products"
+            android:textAppearance="@style/TextAppearance.Boticaria.Headline"
+            tools:targetApi="p" />
+
+        <LinearLayout
+            android:id="@+id/detailItemsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:orientation="vertical" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/stroke_thin"
+            android:layout_marginTop="@dimen/space_lg"
+            android:layout_marginBottom="@dimen/space_lg"
+            android:background="?attr/colorOutline" />
+
+        <!-- Desglose de valores -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="@dimen/space_sm"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="16dp">
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#FFF3E0"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="12dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@android:drawable/ic_menu_mylocation"
-                    app:tint="#E65100"
-                    android:contentDescription="Dirección" />
-            </androidx.cardview.widget.CardView>
-
-            <LinearLayout
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="@string/order_detail_subtotal"
+                android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Dirección de Entrega"
-                    android:textColor="#9E9E9E"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/detailOrderAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Calle 123 # 45-67, Bogotá"
-                    android:textColor="#1A1A2E"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/detailSubtotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                tools:text="$ 53.800" />
         </LinearLayout>
 
-        <!-- Sección Domiciliario -->
         <LinearLayout
-            android:id="@+id/detailDriverSection"
+            android:id="@+id/detailDiscountRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="@dimen/space_sm"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone">
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            android:visibility="gone"
+            tools:targetApi="p"
+            tools:visibility="visible">
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#E8F5E9"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="12dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_driver"
-                    app:tint="#2E7D32"
-                    android:contentDescription="Domiciliario" />
-            </androidx.cardview.widget.CardView>
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/detailDiscountLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Descuento (SALUD20)" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Domiciliario Asignado"
-                    android:textColor="#9E9E9E"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/detailDriverName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Diana Guerrero"
-                    android:textColor="#1A1A2E"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/detailDiscountValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                android:textColor="?attr/colorSuccess"
+                tools:text="-$ 10.760" />
         </LinearLayout>
 
-        <!-- Sección Fórmula Médica -->
         <LinearLayout
-            android:id="@+id/detailPrescriptionSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="@dimen/space_md"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone">
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#EDE7F6"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="12dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@android:drawable/ic_menu_agenda"
-                    app:tint="#6A1B9A"
-                    android:contentDescription="Fórmula" />
-            </androidx.cardview.widget.CardView>
-
-            <LinearLayout
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="@string/order_detail_shipping"
+                android:textAppearance="@style/TextAppearance.Boticaria.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Fórmula Médica"
-                    android:textColor="#9E9E9E"
-                    android:textSize="11sp" />
+            <TextView
+                android:id="@+id/detailShippingFreeBadge"
+                style="@style/Widget.Boticaria.Badge.Success"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/order_detail_shipping_free"
+                android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/detailPrescriptionInfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Adjunta (ID #3)"
-                    android:textColor="#1A1A2E"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/detailShippingValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                tools:text="$ 5.000" />
         </LinearLayout>
 
-        <!-- Sección Método de Pago -->
         <LinearLayout
-            android:id="@+id/detailPaymentSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="16dp">
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="10dp"
-                app:cardBackgroundColor="#E3F2FD"
-                app:cardElevation="0dp"
-                android:layout_marginEnd="12dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/order_detail_total"
+                android:textAppearance="@style/TextAppearance.Boticaria.Headline" />
+
+            <TextView
+                android:id="@+id/detailTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Boticaria.Price"
+                tools:text="$ 43.040" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/stroke_thin"
+            android:layout_marginTop="@dimen/space_lg"
+            android:layout_marginBottom="@dimen/space_lg"
+            android:background="?attr/colorOutline" />
+
+        <!-- Método de pago -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
+            android:baselineAligned="false"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_illustration"
+                android:paddingStart="@dimen/space_sm"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:id="@+id/imgDetailPaymentIcon"
+                    android:layout_width="@dimen/icon_md"
+                    android:layout_height="@dimen/icon_md"
                     android:layout_gravity="center"
-                    android:src="@android:drawable/ic_menu_send"
-                    app:tint="#1565C0"
-                    android:contentDescription="Pago" />
-            </androidx.cardview.widget.CardView>
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_cash"
+                    app:tint="?attr/textColorSecondaryStrong" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Método de Pago"
-                    android:textColor="#9E9E9E"
-                    android:textSize="11sp" />
+                    android:text="@string/order_detail_payment_label"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
 
                 <TextView
                     android:id="@+id/detailPaymentMethod"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tarjeta"
-                    android:textColor="#1A1A2E"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="2dp" />
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                    tools:text="Efectivo al recibir" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Divider -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F0F0F0"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Resumen Financiero -->
+        <!-- Dirección de entrega -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
+            android:baselineAligned="false"
+            android:focusable="true"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="8dp">
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Total Pagado"
-                android:textColor="#9E9E9E"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/detailOrderTotal"
+            <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$ 45.000"
-                android:textColor="@color/red_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:background="@drawable/bg_illustration"
+                android:paddingStart="@dimen/space_sm"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_md"
+                    android:layout_height="@dimen/icon_md"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_location"
+                    app:tint="?attr/textColorSecondaryStrong" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_detail_address_label"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
+
+                <TextView
+                    android:id="@+id/detailAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                    tools:text="Cra. 15 # 22-40, apto 302" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Sección Sincronización -->
+        <!-- Domiciliario -->
         <LinearLayout
+            android:id="@+id/detailDriverRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
+            android:focusable="true"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="20dp">
+            android:screenReaderFocusable="true"
+            tools:targetApi="p">
 
-            <TextView
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgDetailDriverAvatar"
+                android:layout_width="@dimen/add_button_size"
+                android:layout_height="@dimen/add_button_size"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
+                tools:src="@drawable/img_avatar_1" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
                 android:layout_weight="1"
-                android:text="Estado de Datos"
-                android:textColor="#9E9E9E"
-                android:textSize="13sp" />
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/detailSyncStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Sincronizado ☁"
-                android:textColor="#2E7D32"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_detail_driver_label"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
+
+                <TextView
+                    android:id="@+id/detailDriverName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                    tools:text="Andrés P. · Moto" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Botón Cerrar -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCloseDetail"
+        <!-- Fórmula médica adjunta -->
+        <LinearLayout
+            android:id="@+id/detailPrescriptionRow"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginHorizontal="20dp"
-            android:text="Cerrar"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:backgroundTint="@color/gray_background"
-            android:textColor="@color/gray_text_dark"
-            app:cornerRadius="14dp" />
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:screenReaderFocusable="true"
+            android:visibility="gone"
+            tools:targetApi="p"
+            tools:visibility="visible">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_notice_rx"
+                android:paddingStart="@dimen/space_sm"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_md"
+                    android:layout_height="@dimen/icon_md"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_nav_prescriptions"
+                    app:tint="?attr/colorOnPrimaryContainer" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_detail_prescription_label"
+                    android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
+
+                <TextView
+                    android:id="@+id/detailPrescriptionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                    tools:text="Medicina general" />
+            </LinearLayout>
+        </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

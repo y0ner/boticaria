@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_section_info">Profile information</string>
+    <string name="profile_name_hint">Full name</string>
+    <string name="profile_phone_hint">Phone</string>
+    <string name="profile_address_hint">Delivery address</string>
+    <string name="profile_save_changes">Save changes</string>
+    <string name="profile_saving">Saving…</string>
+    <string name="profile_saved">Changes saved</string>
+    <string name="profile_theme">Theme</string>
+    <string name="profile_theme_dialog_title">Choose theme</string>
+    <string name="profile_theme_system">Automatic</string>
+    <string name="profile_theme_light">Light</string>
+    <string name="profile_theme_dark">Dark</string>
+    <string name="profile_about">About Boticaria</string>
+    <string name="profile_about_version">v%1$s</string>
+    <string name="profile_about_message">Boticaria is a demo app for a delivery pharmacy. Orders are not sent to any real pharmacy, and order status advances only over time. Your data is stored solely on this phone.\n\nOpen source under the MIT license.</string>
+    <string name="profile_view_code">View code</string>
+    <string name="profile_close">Close</string>
+    <string name="profile_open_link_error">No app available to open the link.</string>
+    <string name="profile_logout">Sign out</string>
+    <string name="profile_logout_confirm_title">Sign out?</string>
+    <string name="profile_logout_confirm_message">You will need to sign in again to continue, and your current cart will be cleared.</string>
+    <string name="profile_cancel">Cancel</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cabecera del catálogo -->
+    <string name="catalog_deliver_to">Entregar en</string>
+    <string name="catalog_address_cd">Entregar en %1$s. Cambiar en perfil</string>
+    <string name="catalog_address_placeholder">Agrega tu dirección</string>
+    <string name="catalog_search_hint">Buscar medicamentos o productos</string>
+    <string name="catalog_clear_search">Borrar búsqueda</string>
+
+    <!-- Categorías -->
+    <string name="category_all">Todos</string>
+    <string name="category_medicines">Medicamentos</string>
+    <string name="category_personal_care">Cuidado personal</string>
+    <string name="category_baby">Bebés</string>
+    <string name="category_wellness">Bienestar</string>
+    <string name="category_other">Otro</string>
+
+    <!-- Tarjeta de producto y acciones -->
+    <string name="catalog_badge_rx_short">Fórmula</string>
+    <string name="catalog_product_card_cd">%1$s, %2$s, %3$s</string>
+    <string name="catalog_product_card_rx_cd">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="catalog_add_to_cart_default">Agregar al carrito</string>
+    <string name="catalog_add_to_cart_cd">Agregar %1$s al carrito</string>
+    <string name="catalog_added_to_cart">%1$s agregado al carrito</string>
+    <string name="catalog_view_cart">Ver carrito</string>
+
+    <!-- Estado vacío -->
+    <string name="catalog_empty_search">No encontramos productos para «%1$s»</string>
+    <string name="catalog_empty_category">No hay productos en esta categoría</string>
+    <string name="catalog_clear_filters">Borrar filtros</string>
+
+    <!-- Detalle de producto -->
+    <string name="detail_back">Volver</string>
+    <string name="detail_badge_otc">Venta libre</string>
+    <string name="detail_badge_rx">Requiere fórmula</string>
+    <string name="detail_active_ingredient">Principio activo</string>
+    <string name="detail_presentation">Presentación</string>
+    <string name="detail_category">Categoría</string>
+    <string name="detail_rx_notice">Al pedir, adjunta tu fórmula médica desde Recetas.</string>
+    <string name="detail_decrease_quantity">Disminuir cantidad</string>
+    <string name="detail_increase_quantity">Aumentar cantidad</string>
+    <string name="detail_add_button">Agregar · %1$s</string>
+    <string name="detail_not_found">No encontramos este producto.</string>
+
+    <plurals name="detail_added_to_cart">
+        <item quantity="one">%1$d unidad de %2$s agregada al carrito</item>
+        <item quantity="many">%1$d unidades de %2$s agregadas al carrito</item>
+        <item quantity="other">%1$d unidades de %2$s agregadas al carrito</item>
+    </plurals>
+</resources>

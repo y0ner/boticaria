@@ -1,261 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/white">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingStart="@dimen/space_xl"
+        android:paddingTop="@dimen/space_xl"
+        android:paddingEnd="@dimen/space_xl"
+        android:paddingBottom="@dimen/space_lg">
 
-        <!-- Drag handle -->
-        <View
-            android:layout_width="40dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="16dp"
-            android:background="#E0E0E0" />
-
-        <!-- Icono y título -->
-        <LinearLayout
+        <TextView
+            android:id="@+id/txtConsentTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingHorizontal="24dp"
-            android:layout_marginBottom="16dp">
+            android:accessibilityHeading="true"
+            android:text="@string/rx_consent_dialog_title"
+            android:textAppearance="@style/TextAppearance.Boticaria.Title"
+            tools:targetApi="p" />
 
-            <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:src="@android:drawable/ic_dialog_info"
-                app:tint="@color/red_primary"
-                android:layout_marginBottom="10dp"
-                android:contentDescription="Legal" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/illustration_card"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_illustration">
 
-            <TextView
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgConsentPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/rx_preview_cd"
+                android:scaleType="centerCrop"
+                app:shapeAppearance="@style/ShapeAppearance.Boticaria.Corner.Medium" />
+        </FrameLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilTitle"
+            style="@style/Widget.Boticaria.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:hint="@string/rx_field_title_hint"
+            app:helperText="@string/rx_field_title_helper">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
+                android:inputType="textCapSentences"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilNotes"
+            style="@style/Widget.Boticaria.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:hint="@string/rx_field_notes_hint">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/checkboxConsent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:minHeight="@dimen/touch_target"
+            android:text="@string/rx_consent_checkbox"
+            android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+            android:textColor="?attr/colorOnSurface" />
+
+        <LinearLayout
+            android:id="@+id/savingProgressRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Autorización para Tratamiento\nde Datos de Salud"
-                android:textColor="@color/gray_text_dark"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginBottom="4dp" />
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                app:indicatorSize="@dimen/icon_md"
+                app:trackThickness="@dimen/step_line" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Conforme a la Ley 1581 de 2012 (Colombia)"
-                android:textColor="@color/gray_text_muted"
-                android:textSize="12sp"
-                android:gravity="center" />
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/rx_saving"
+                android:textAppearance="@style/TextAppearance.Boticaria.Caption" />
         </LinearLayout>
 
-        <!-- Divider -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F0F0F0"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Cuerpo del texto legal -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
-
-            <!-- Bloque 1: Base legal -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFF8E1">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📋 Base Legal"
-                        android:textColor="#E65100"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="6dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Esta autorización se rige por la Ley 1581 de 2012 (Protección de Datos Personales), el Decreto 1377 de 2013 y la Resolución 1995 de 1999 del Ministerio de Salud, sobre custodia y conservación de historias clínicas."
-                        android:textColor="#5D4037"
-                        android:textSize="12sp"
-                        android:lineSpacingExtra="3dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Bloque 2: Qué datos se recogen -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#E3F2FD">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="💊 Datos de Salud Recopilados"
-                        android:textColor="#1565C0"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="6dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Al cargar su fórmula médica, Boticaria recopilará: imagen de la receta, datos del medicamento prescrito, fecha de prescripción e identificación del médico tratante. Estos datos son clasificados como datos sensibles de salud conforme al Art. 5 de la Ley 1581/2012."
-                        android:textColor="#1A237E"
-                        android:textSize="12sp"
-                        android:lineSpacingExtra="3dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Bloque 3: Finalidad del tratamiento -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#E8F5E9">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🎯 Finalidad del Tratamiento"
-                        android:textColor="#2E7D32"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="6dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="• Verificar la prescripción médica para dispensar medicamentos de control especial.\n• Cumplir con el Decreto 2200 de 2005 (Servicio Farmacéutico).\n• Prevenir el uso indebido de medicamentos de venta bajo fórmula médica.\n• Mantener registros para auditorías del INVIMA y la Secretaría de Salud."
-                        android:textColor="#1B5E20"
-                        android:textSize="12sp"
-                        android:lineSpacingExtra="3dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Bloque 4: Derechos del titular -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="10dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#F3E5F5">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⚖️ Sus Derechos como Titular"
-                        android:textColor="#6A1B9A"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="6dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Tiene derecho a: conocer, actualizar, rectificar y suprimir sus datos; revocar la autorización; presentar quejas ante la Superintendencia de Industria y Comercio (SIC). Para ejercer estos derechos, contacta a la droguería que despacha tu pedido."
-                        android:textColor="#4A148C"
-                        android:textSize="12sp"
-                        android:lineSpacingExtra="3dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Checkbox de aceptación -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
-
-                <CheckBox
-                    android:id="@+id/checkboxConsent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="@color/red_primary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="He leído y acepto que Boticaria trate mis datos de salud para los fines descritos, conforme a la Ley 1581 de 2012 y sus decretos reglamentarios."
-                    android:textColor="@color/gray_text_dark"
-                    android:textSize="12sp"
-                    android:lineSpacingExtra="2dp" />
-            </LinearLayout>
-
-            <!-- Botones -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnConsentAccept"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="Aceptar y Continuar"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:backgroundTint="@color/red_primary"
-                android:textColor="@color/white"
-                app:cornerRadius="14dp"
-                android:layout_marginBottom="10dp"
-                android:enabled="false" />
+            android:layout_marginTop="@dimen/space_lg"
+            android:gravity="end"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnConsentDecline"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="Cancelar"
-                android:textSize="14sp"
-                android:backgroundTint="@color/gray_background"
-                android:textColor="@color/gray_text_dark"
-                app:cornerRadius="14dp" />
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Boticaria.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:text="@string/rx_cancel" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:text="@string/rx_save" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

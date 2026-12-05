@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roles principales -->
+    <color name="bt_primary">#FF6B70</color>
+    <color name="bt_on_primary">#2B0306</color>
+    <color name="bt_primary_container">#3F1D20</color>
+    <color name="bt_on_primary_container">#FFB3B5</color>
+
+    <!-- Crema en tema oscuro -->
+    <color name="bt_secondary_container">#2E241C</color>
+    <color name="bt_on_secondary_container">#FFB27F</color>
+
+    <!-- Superficies y texto -->
+    <color name="bt_background">#121418</color>
+    <color name="bt_surface">#1C1F25</color>
+    <color name="bt_surface_variant">#262A31</color>
+    <color name="bt_on_surface">#ECEEF2</color>
+    <color name="bt_on_surface_variant">#A0A6B0</color>
+    <color name="bt_text_secondary_strong">#C9CDD4</color>
+    <color name="bt_outline">#2C3038</color>
+
+    <!-- Semántica y cabecera -->
+    <color name="bt_success">#6FD39C</color>
+    <color name="bt_success_container">#16302A</color>
+    <color name="bt_rating">#E39A2B</color>
+    <color name="bt_catalog_header">#3A1A1D</color>
+    <color name="bt_on_catalog_header">#ECEEF2</color>
+    <color name="bt_error">#F2B8B5</color>
+    <color name="bt_on_error">#601410</color>
+
+    <!-- Superficie inversa (Snackbar y componentes inversos) -->
+    <color name="bt_primary_inverse">#BF2631</color>
+    <color name="bt_surface_inverse">#ECEEF2</color>
+    <color name="bt_on_surface_inverse">#1C2026</color>
+</resources>

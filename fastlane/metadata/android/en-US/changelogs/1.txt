@@ -1,0 +1,6 @@
+Boticaria 1.0.0:
+- Offline neighborhood drugstore demo with one-tap demo sign-in.
+- 17-product catalog with search, category filters, and detail view.
+- Cart with promo coupons, 4 drivers, free delivery from 3 units, and pay on delivery.
+- Private prescription photos without dangerous permissions.
+- 4-stage live order tracking, order history, Light/Dark themes, and EN/ES support.

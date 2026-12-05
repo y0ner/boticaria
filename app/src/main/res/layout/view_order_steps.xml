@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/stepsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:importantForAccessibility="yes"
+    android:screenReaderFocusable="true"
+    tools:contentDescription="Paso 3 de 4: En camino"
+    tools:targetApi="p">
+
+    <!-- Líneas de conexión detrás de los círculos -->
+    <View
+        android:id="@+id/stepLine1"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/step_line"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:background="?attr/colorOutline"
+        app:layout_constraintBottom_toBottomOf="@id/stepCircle1"
+        app:layout_constraintEnd_toStartOf="@id/stepCircle2"
+        app:layout_constraintStart_toEndOf="@id/stepCircle1"
+        app:layout_constraintTop_toTopOf="@id/stepCircle1" />
+
+    <View
+        android:id="@+id/stepLine2"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/step_line"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:background="?attr/colorOutline"
+        app:layout_constraintBottom_toBottomOf="@id/stepCircle2"
+        app:layout_constraintEnd_toStartOf="@id/stepCircle3"
+        app:layout_constraintStart_toEndOf="@id/stepCircle2"
+        app:layout_constraintTop_toTopOf="@id/stepCircle2" />
+
+    <View
+        android:id="@+id/stepLine3"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/step_line"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:background="?attr/colorOutline"
+        app:layout_constraintBottom_toBottomOf="@id/stepCircle3"
+        app:layout_constraintEnd_toStartOf="@id/stepCircle4"
+        app:layout_constraintStart_toEndOf="@id/stepCircle3"
+        app:layout_constraintTop_toTopOf="@id/stepCircle3" />
+
+    <!-- Círculo 1 -->
+    <FrameLayout
+        android:id="@+id/stepCircle1"
+        android:layout_width="@dimen/step_circle"
+        android:layout_height="@dimen/step_circle"
+        android:background="@drawable/bg_step_pending"
+        app:layout_constraintEnd_toEndOf="@id/stepLabel1"
+        app:layout_constraintStart_toStartOf="@id/stepLabel1"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/stepCheck1"
+            android:layout_width="@dimen/icon_sm"
+            android:layout_height="@dimen/icon_sm"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_check"
+            app:tint="?attr/colorOnPrimary" />
+
+        <TextView
+            android:id="@+id/stepNumber1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/order_step_num_1"
+            android:textAppearance="@style/TextAppearance.Boticaria.Label" />
+    </FrameLayout>
+
+    <!-- Círculo 2 -->
+    <FrameLayout
+        android:id="@+id/stepCircle2"
+        android:layout_width="@dimen/step_circle"
+        android:layout_height="@dimen/step_circle"
+        android:background="@drawable/bg_step_pending"
+        app:layout_constraintEnd_toEndOf="@id/stepLabel2"
+        app:layout_constraintStart_toStartOf="@id/stepLabel2"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/stepCheck2"
+            android:layout_width="@dimen/icon_sm"
+            android:layout_height="@dimen/icon_sm"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_check"
+            app:tint="?attr/colorOnPrimary" />
+
+        <TextView
+            android:id="@+id/stepNumber2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/order_step_num_2"
+            android:textAppearance="@style/TextAppearance.Boticaria.Label" />
+    </FrameLayout>
+
+    <!-- Círculo 3 -->
+    <FrameLayout
+        android:id="@+id/stepCircle3"
+        android:layout_width="@dimen/step_circle"
+        android:layout_height="@dimen/step_circle"
+        android:background="@drawable/bg_step_pending"
+        app:layout_constraintEnd_toEndOf="@id/stepLabel3"
+        app:layout_constraintStart_toStartOf="@id/stepLabel3"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/stepCheck3"
+            android:layout_width="@dimen/icon_sm"
+            android:layout_height="@dimen/icon_sm"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_check"
+            app:tint="?attr/colorOnPrimary" />
+
+        <TextView
+            android:id="@+id/stepNumber3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/order_step_num_3"
+            android:textAppearance="@style/TextAppearance.Boticaria.Label" />
+    </FrameLayout>
+
+    <!-- Círculo 4 -->
+    <FrameLayout
+        android:id="@+id/stepCircle4"
+        android:layout_width="@dimen/step_circle"
+        android:layout_height="@dimen/step_circle"
+        android:background="@drawable/bg_step_pending"
+        app:layout_constraintEnd_toEndOf="@id/stepLabel4"
+        app:layout_constraintStart_toStartOf="@id/stepLabel4"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/stepCheck4"
+            android:layout_width="@dimen/icon_sm"
+            android:layout_height="@dimen/icon_sm"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_check"
+            app:tint="?attr/colorOnPrimary" />
+
+        <TextView
+            android:id="@+id/stepNumber4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/order_step_num_4"
+            android:textAppearance="@style/TextAppearance.Boticaria.Label" />
+    </FrameLayout>
+
+    <!-- Etiquetas de los 4 pasos -->
+    <TextView
+        android:id="@+id/stepLabel1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:text="@string/order_stage_received"
+        android:textAppearance="@style/TextAppearance.Boticaria.Label"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toStartOf="@id/stepLabel2"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/stepCircle1" />
+
+    <TextView
+        android:id="@+id/stepLabel2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:text="@string/order_stage_prepared"
+        android:textAppearance="@style/TextAppearance.Boticaria.Label"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toStartOf="@id/stepLabel3"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/stepLabel1"
+        app:layout_constraintTop_toBottomOf="@id/stepCircle2" />
+
+    <TextView
+        android:id="@+id/stepLabel3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:text="@string/order_stage_on_the_way"
+        android:textAppearance="@style/TextAppearance.Boticaria.Label"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toStartOf="@id/stepLabel4"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/stepLabel2"
+        app:layout_constraintTop_toBottomOf="@id/stepCircle3" />
+
+    <TextView
+        android:id="@+id/stepLabel4"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:text="@string/order_stage_delivered"
+        android:textAppearance="@style/TextAppearance.Boticaria.Label"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/stepLabel3"
+        app:layout_constraintTop_toBottomOf="@id/stepCircle4" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

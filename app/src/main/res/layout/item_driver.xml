@@ -1,69 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/driverCard"
-    android:layout_width="120dp"
-    android:layout_height="145dp"
-    android:layout_margin="6dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="1dp"
-    app:cardBackgroundColor="@color/white">
+    style="@style/Widget.Boticaria.Card.Checkable"
+    android:layout_width="@dimen/illustration_card"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_xs"
+    android:layout_marginEnd="@dimen/space_sm"
+    android:layout_marginBottom="@dimen/space_xs">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical"
-        android:padding="8dp"
-        android:gravity="center">
+        android:paddingStart="@dimen/space_md"
+        android:paddingTop="@dimen/space_md"
+        android:paddingEnd="@dimen/space_md"
+        android:paddingBottom="@dimen/space_md">
 
-        <!-- Avatar del Domiciliario -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgDriverAvatar"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:src="@drawable/ic_driver"
-            android:contentDescription="Domiciliario"
-            android:background="@drawable/bg_badge_online"
-            android:backgroundTint="#FFF9C4"
-            android:padding="4dp" />
+            android:layout_width="@dimen/avatar_driver"
+            android:layout_height="@dimen/avatar_driver"
+            android:background="@drawable/bg_circle_cream"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+            tools:src="@drawable/img_avatar_1" />
 
         <TextView
             android:id="@+id/txtDriverName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Carlos Mendoza"
-            android:textColor="@color/gray_text_dark"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:layout_marginTop="@dimen/space_sm"
+            android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+            tools:text="Andrés P." />
+
+        <!-- El ícono de estrella mide 16 dp (@dimen/icon_sm), menor que los 24 dp intrínsecos del vector; usar drawableStart cambiaría su tamaño visual. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:layout_width="@dimen/icon_sm"
+                android:layout_height="@dimen/icon_sm"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_star"
+                app:tint="?attr/colorRating" />
+
+            <TextView
+                android:id="@+id/txtDriverRating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+                android:textColor="?attr/textColorSecondaryStrong"
+                android:textStyle="bold"
+                tools:text="4,9" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtDriverVehicle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_xs"
+            android:drawablePadding="@dimen/space_xs"
             android:ellipsize="end"
-            android:layout_marginTop="6dp" />
-
-        <!-- Calificación -->
-        <TextView
-            android:id="@+id/txtDriverRating"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⭐ 4.8"
-            android:textColor="@color/orange_pending"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:layout_marginTop="2dp" />
-
-        <!-- Estado -->
-        <TextView
-            android:id="@+id/txtDriverStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Disponible"
-            android:textColor="@color/green_online_dark"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_badge_online"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
-            android:layout_marginTop="6dp" />
-
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+            tools:text="Moto" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

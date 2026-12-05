@@ -1,96 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="1dp"
-    app:cardBackgroundColor="@color/white">
+    android:layout_marginBottom="@dimen/space_md"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/touch_target"
         android:orientation="horizontal"
-        android:padding="12dp"
-        android:gravity="center_vertical">
+        android:paddingStart="@dimen/space_md"
+        android:paddingTop="@dimen/space_md"
+        android:paddingEnd="@dimen/space_md"
+        android:paddingBottom="@dimen/space_md">
 
-        <!-- Miniatura de la imagen real -->
         <FrameLayout
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:background="#F5F5F5">
+            android:layout_width="@dimen/thumb_list"
+            android:layout_height="@dimen/thumb_list"
+            android:background="@drawable/bg_illustration">
 
-            <!-- Imagen real (si existe) -->
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/imgPrescriptionThumb"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                android:contentDescription="Miniatura receta" />
+                app:shapeAppearance="@style/ShapeAppearance.Boticaria.Corner.Medium" />
 
-            <!-- Fallback: ícono de receta si no hay imagen real -->
             <ImageView
                 android:id="@+id/imgPrescriptionFallback"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="@dimen/icon_lg"
+                android:layout_height="@dimen/icon_lg"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_prescription"
-                app:tint="@color/gray_text_muted"
-                android:contentDescription="Receta"
-                android:visibility="visible" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_file"
+                app:tint="?attr/colorPrimary" />
         </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_sm"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="12dp">
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtPrescriptionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Boticaria.BodyStrong"
+                tools:text="Medicina general" />
 
             <TextView
                 android:id="@+id/txtPrescriptionDate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2026-06-04 18:30"
-                android:textColor="@color/gray_text_muted"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/txtPrescriptionNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sin notas adicionales"
-                android:textColor="@color/gray_text_dark"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                android:layout_marginTop="@dimen/space_xs"
+                android:importantForAccessibility="no"
+                android:textAppearance="@style/TextAppearance.Boticaria.Caption"
+                tools:text="28 nov 2026" />
 
             <TextView
-                android:id="@+id/txtPrescriptionId"
+                android:id="@+id/txtPrescriptionState"
+                style="@style/Widget.Boticaria.Badge.Success"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Receta #1"
-                android:textColor="@color/gray_text_muted"
-                android:textSize="11sp"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="@dimen/space_xs"
+                android:importantForAccessibility="no"
+                tools:text="Disponible" />
         </LinearLayout>
 
-        <!-- BADGE DE ESTADO -->
-        <TextView
-            android:id="@+id/txtPrescriptionStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Aprobada"
-            android:textColor="@color/green_online_dark"
-            android:background="@drawable/bg_badge_online"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:layout_marginStart="8dp" />
-
+        <ImageView
+            android:layout_width="@dimen/icon_md"
+            android:layout_height="@dimen/icon_md"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
